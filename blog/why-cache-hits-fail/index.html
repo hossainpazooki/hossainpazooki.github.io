@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#F6F4EE" id="metatheme" />
+<script>(function(){var t='paper';try{var s=localStorage.getItem('hp-theme')||localStorage.getItem('baseline-theme');t=s==='ink'?'ink':'paper'}catch(e){}var d=document.documentElement;d.dataset.theme=t;d.classList.add('js');})();</script>
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<title>Why Cache Hits Fail: Tracing Prefix Reuse in Two Inference Engines</title>
+<meta name="description" content="The same one-word edit, sent to the same two engines on my desk, came back with four different token counts. Most of the settings that decided them are not on the API I called." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme:dark;
+    --ink:#0A1424;
+    --ink-2:#0D1930;
+    --panel:#101E38;
+    --panel-2:#142440;
+    --line:#1D3050;
+    --line-soft:#172942;
+    --text:#E9EEF8;
+    --text-2:#B8C5DB;
+    --muted:#7F92B0;
+    --gold:#E0A436;
+    --gold-dim:#7a5d22;
+    --ok:#5BB98C;
+    --ok-dim:#2c5a44;
+    --block:#D4654A;
+    --block-dim:#6a3327;
+    --blue:#6CA7E8;
+    --blue-dim:#2c4a6a;
+    --header-bg:rgba(10,20,36,.72);
+    --gold-hover:#f3c269;
+    --wash-1:rgba(255,255,255,.012);
+    --wash-2:rgba(255,255,255,.03);
+    --maxw:1080px;
+    --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    /* chart series — validated against the ink figure surface (#0D1930) */
+    --ch-gold:#BD842B;
+    --ch-blue:#4E88CC;
+    --ch-ref:#7F92B0;
+    --ch-grid:#1D3050;
+  }
+
+  :root[data-theme="paper"]{
+    color-scheme:light;
+    --ink:#F6F4EE;
+    --ink-2:#EFECE2;
+    --panel:#FCFBF7;
+    --panel-2:#F1EEE5;
+    --line:#D8D3C4;
+    --line-soft:#E5E1D4;
+    --text:#1E232C;
+    --text-2:#454D5C;
+    --muted:#6C7484;
+    --gold:#8A6217;
+    --gold-dim:#D3BE8F;
+    --ok:#1E7A4D;
+    --ok-dim:#A6CDB8;
+    --block:#AE4529;
+    --block-dim:#DFB1A1;
+    --blue:#2D5FA3;
+    --blue-dim:#B9C9E1;
+    --header-bg:rgba(246,244,238,.8);
+    --gold-hover:#B07C1E;
+    --wash-1:rgba(30,35,44,.025);
+    --wash-2:rgba(30,35,44,.05);
+    /* chart series — validated against the paper figure surface (#FCFBF7) */
+    --ch-gold:#8A6217;
+    --ch-blue:#2D5FA3;
+    --ch-ref:#6C7484;
+    --ch-grid:#D8D3C4;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:var(--sans);
+    font-weight:400;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+    transition:background-color .25s ease,color .25s ease;
+  }
+
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--gold);color:var(--ink)}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+  code{font-family:var(--mono)}
+  p code, li code, td code, .note code, .cap code{
+    font-size:.9em;color:var(--gold);
+    background:rgba(224,164,54,.07);
+    border:1px solid rgba(224,164,54,.14);
+    border-radius:4px;padding:1px 6px;white-space:nowrap;
+  }
+
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;font-weight:500;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+    display:inline-flex;align-items:center;gap:.6em;
+  }
+  .eyebrow::before{content:"";width:18px;height:1px;background:var(--gold);display:inline-block}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:var(--header-bg);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{
+    font-family:var(--mono);font-weight:600;font-size:15px;
+    letter-spacing:.04em;color:var(--text);
+    display:inline-flex;align-items:center;gap:.5em;
+  }
+  .brand .dot{color:var(--gold)}
+  .brand .up{color:var(--muted);font-weight:400;font-size:12px;margin-right:2px}
+  .nav-links{display:flex;gap:26px;align-items:center}
+  .nav-links a{
+    font-family:var(--mono);font-size:13px;color:var(--muted);
+    letter-spacing:.02em;transition:color .18s ease;white-space:nowrap;
+  }
+  .nav-links a:hover{color:var(--text)}
+  .nav-links a.ext{color:var(--gold)}
+  .nav-links a.ext:hover{color:var(--gold-hover)}
+  .theme-sw{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:4px}
+  .theme-sw button{
+    font-family:var(--mono);font-size:10.5px;font-weight:600;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    background:transparent;border:0;padding:6px 12px;cursor:pointer;
+    transition:color .18s ease,background .18s ease;
+  }
+  .theme-sw button+button{border-left:1px solid var(--line)}
+  .theme-sw button[aria-pressed="true"]{color:var(--gold);background:rgba(224,164,54,.08)}
+  @media(max-width:1160px){.nav-links{gap:14px}}
+  @media(max-width:760px){.nav-links a.hideable{display:none}}
+
+  /* ---------- article shell: sticky contents + reading column ---------- */
+  .shell{
+    display:grid;grid-template-columns:230px minmax(0,1fr);
+    gap:56px;align-items:start;
+    padding:64px 0 40px;
+  }
+  @media(max-width:1020px){.shell{grid-template-columns:minmax(0,1fr);gap:0;padding-top:44px}}
+  .shell > *{min-width:0}
+
+  .toc{
+    position:sticky;top:88px;
+    font-family:var(--mono);
+  }
+  .toc .toc-label{
+    font-size:11px;font-weight:600;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:16px;
+  }
+  .toc ol{list-style:none;display:flex;flex-direction:column;gap:2px}
+  .toc a{
+    display:flex;gap:10px;align-items:baseline;
+    font-size:12.5px;line-height:1.5;color:var(--muted);
+    padding:5px 10px;border-left:2px solid transparent;
+    transition:color .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .toc a .n{flex:none;font-size:11px;color:var(--muted);opacity:.7;width:12px}
+  .toc a:hover{color:var(--text)}
+  .toc a.active{
+    color:var(--gold);border-left-color:var(--gold);
+    background:linear-gradient(90deg,rgba(224,164,54,.07),transparent 80%);
+  }
+  .toc a.sub{padding-left:32px;font-size:11.5px;opacity:.9}
+  @media(max-width:1020px){
+    .toc{position:static;margin-bottom:40px;border:1px solid var(--line);border-radius:8px;padding:16px 14px;background:var(--ink-2)}
+  }
+
+  .article{max-width:720px}
+  .article > * + *{margin-top:22px}
+
+  /* ---------- article header ---------- */
+  .kicker{
+    font-family:var(--mono);font-size:12px;font-weight:600;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  }
+  .kicker a{color:var(--gold)}
+  h1.title{
+    font-family:'Space Grotesk',var(--sans);
+    font-weight:600;
+    font-size:clamp(28px,4.4vw,42px);
+    line-height:1.08;letter-spacing:-.02em;
+    margin-top:14px;
+  }
+  h1.title .dim{color:var(--text-2)}
+
+  .tldr{
+    display:flex;gap:16px;align-items:flex-start;
+    border-left:3px solid var(--gold);
+    padding:4px 0 4px 18px;
+    margin-top:26px;
+  }
+  .tldr .tag{
+    flex:none;font-family:var(--mono);font-size:11px;font-weight:600;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+    padding-top:4px;
+  }
+  .tldr p{font-size:15.5px;color:var(--text-2);line-height:1.65}
+  .tldr p b{color:var(--text);font-weight:600}
+  .tldr .pillbtn{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;
+    color:var(--gold);border:1px solid var(--gold-dim);border-radius:999px;
+    padding:3px 12px;margin-left:6px;white-space:nowrap;
+    background:rgba(224,164,54,.07);
+    transition:background .15s ease,color .15s ease;
+    vertical-align:2px;
+  }
+  .tldr .pillbtn:hover{background:rgba(224,164,54,.15)}
+
+  .byline{
+    border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
+    padding:14px 0;margin-top:26px;
+    display:flex;gap:10px 22px;flex-wrap:wrap;align-items:baseline;
+    font-family:var(--mono);font-size:12.5px;color:var(--muted);letter-spacing:.02em;
+  }
+  .byline .who{color:var(--text);font-weight:600;font-size:13.5px}
+  .byline a{color:var(--gold)}
+  .byline a:hover{color:var(--gold-hover)}
+
+  .companion-note{
+    font-size:13px;color:var(--muted);line-height:1.6;font-style:italic;
+  }
+  .companion-note a{color:var(--gold);font-style:normal}
+
+  /* ---------- sections ---------- */
+  .sec{margin-top:64px;scroll-margin-top:84px}
+  .sec-eyebrow{
+    font-family:var(--mono);font-size:11px;font-weight:600;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  }
+  .sec h2{
+    margin-top:10px;
+    font-size:clamp(22px,3.2vw,30px);font-weight:600;
+    letter-spacing:-.02em;line-height:1.15;
+  }
+  .sec h3{
+    margin-top:40px;font-size:18.5px;font-weight:600;letter-spacing:-.01em;
+    scroll-margin-top:84px;
+  }
+  .article p.body{font-size:16px;color:var(--text-2);line-height:1.72}
+  .article p.body + p.body{margin-top:18px}
+  .article .cards3 + p.body{margin-top:22px}
+  .article .dtable-wrap + p.body{margin-top:18px}
+  .article p.body b{color:var(--text);font-weight:600}
+  .article p.body i{color:var(--text-2)}
+  sup.cite{font-size:.72em;line-height:0}
+  sup.cite a{color:var(--blue);font-family:var(--mono);letter-spacing:0}
+  sup.cite a:hover{color:var(--gold)}
+
+  /* ---------- figure frame ---------- */
+  .fig{margin-top:30px}
+  .fig .cap{
+    font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.005em;
+  }
+  .fig .cap .fno{color:var(--gold);font-family:var(--mono);font-weight:600;font-size:12.5px;margin-right:8px}
+  .fig .legend{
+    display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:10px;
+  }
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;
+    font-family:var(--mono);font-size:11.5px;color:var(--text-2);letter-spacing:.02em;
+  }
+  .chip .b{
+    width:17px;height:17px;border-radius:5px;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:600;color:var(--ink);
+  }
+  .chip .b.gold{background:var(--ch-gold)}
+  .chip .b.blue{background:var(--ch-blue)}
+  .chip .b.ref{background:transparent;color:var(--ch-ref);border:1.5px dashed var(--ch-ref)}
+  .chip .b.okc{background:var(--ok)}
+  .chip .b.badc{background:var(--block)}
+  .chip .b.neutral{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .fig-body{
+    margin-top:12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--ink-2);padding:18px 14px 12px;overflow-x:auto;
+  }
+  .fig-body svg{display:block;width:100%;height:auto;min-width:540px}
+  .fig .foot{
+    margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--muted);
+    letter-spacing:.03em;line-height:1.6;
+  }
+  .fig .foot a{color:var(--gold)}
+  /* svg text + marks inherit theme */
+  .svg-t{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+  .svg-t2{font-family:var(--mono);font-size:10.5px;fill:var(--text-2)}
+  .svg-tt{font-family:var(--mono);font-size:11px;font-weight:600;fill:var(--text)}
+  .svg-gold{fill:var(--ch-gold)}
+  .svg-blue{fill:var(--ch-blue)}
+  .svg-ref{fill:var(--ch-ref)}
+  .svg-lgold{stroke:var(--ch-gold)}
+  .svg-lblue{stroke:var(--ch-blue)}
+  .svg-lref{stroke:var(--ch-ref)}
+  .svg-grid{stroke:var(--ch-grid);stroke-width:1}
+  .svg-axis{stroke:var(--line);stroke-width:1}
+  .svg-panel{fill:var(--panel)}
+  .svg-wash{fill:var(--wash-2)}
+  .svg-badline{stroke:var(--block)}
+  .svg-badfill{fill:var(--block)}
+  .svg-okfill{fill:var(--ok)}
+  .svg-goldline{stroke:var(--gold)}
+  .svg-goldfill{fill:var(--gold)}
+  .svg-mutedfill{fill:var(--muted)}
+  .svg-surface{fill:var(--ink-2)}
+
+  /* ---------- three-across callout cards ---------- */
+  .cards3{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px;
+  }
+  .card{
+    border:1px solid var(--line);border-radius:10px;background:var(--ink-2);
+    padding:16px 16px;
+  }
+  .card .ic{
+    width:22px;height:22px;border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink);
+    background:var(--gold);margin-bottom:10px;
+  }
+  .card .ic.blue{background:var(--blue)}
+  .card .ic.okc{background:var(--ok)}
+  .card .ic.badc{background:var(--block)}
+  .card h4{font-size:14.5px;font-weight:600;letter-spacing:-.005em}
+  .card p{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.55}
+  .card p b{color:var(--text-2);font-weight:600}
+  @media(max-width:720px){.cards3{grid-template-columns:1fr}}
+
+  /* ---------- data table ---------- */
+  .dtable-wrap{margin-top:22px;overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+  table.dtable{
+    border-collapse:collapse;width:100%;min-width:520px;
+    font-size:13.5px;background:var(--ink-2);
+  }
+  .dtable caption{
+    caption-side:top;text-align:left;
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted);
+    padding:11px 16px;border-bottom:1px solid var(--line);
+    background:var(--wash-1);
+  }
+  .dtable th,.dtable td{
+    padding:10px 16px;text-align:left;border-bottom:1px solid var(--line-soft);
+    white-space:nowrap;
+  }
+  .dtable th{
+    font-family:var(--mono);font-size:11px;font-weight:500;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  }
+  .dtable td{font-family:var(--mono);font-size:13px;color:var(--text-2)}
+  .dtable td:first-child{color:var(--text)}
+  .dtable tr:last-child td{border-bottom:0}
+  .dtable .pass{color:var(--ok);font-weight:600}
+  .dtable .fail{color:var(--block);font-weight:600}
+  .dtable .hi{color:var(--gold);font-weight:600}
+
+  /* ---------- install / code panel ---------- */
+  .install{
+    margin-top:22px;
+    border:1px solid var(--line);border-radius:8px;overflow:hidden;
+    background:var(--panel);
+  }
+  .install-bar{
+    border-bottom:1px solid var(--line);padding:9px 16px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);
+    background:var(--wash-1);
+  }
+  .install-body{
+    padding:16px;font-family:var(--mono);
+    font-size:clamp(12px,1.9vw,13px);line-height:1.8;color:var(--text);
+    overflow-x:auto;white-space:pre;
+  }
+  .install-body .p{color:var(--muted)}
+  .install-body .c{color:var(--muted)}
+  .install-body .k{color:var(--gold)}
+  .install-body .g{color:var(--ok)}
+  .copybtn{
+    font-family:var(--mono);font-size:10.5px;font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line);border-radius:5px;background:transparent;
+    padding:4px 10px;cursor:pointer;
+    transition:color .15s ease,border-color .15s ease;
+  }
+  .copybtn:hover{color:var(--gold);border-color:var(--gold-dim)}
+
+  /* ---------- quote / cite-as ---------- */
+  .citeq{
+    margin-top:22px;border-left:3px solid var(--line);
+    padding:6px 0 6px 18px;
+    font-size:14.5px;color:var(--text-2);line-height:1.7;
+  }
+  .citeq i{color:var(--text-2)}
+  .citeq a{color:var(--gold);word-break:break-all}
+
+  /* ---------- references ---------- */
+  .refs{margin-top:22px;counter-reset:ref}
+  .refs li{
+    list-style:none;position:relative;
+    padding:0 0 14px 40px;
+    font-size:14px;color:var(--text-2);line-height:1.65;
+    scroll-margin-top:96px;
+  }
+  .refs li::before{
+    counter-increment:ref;content:"[" counter(ref) "]";
+    position:absolute;left:0;top:1px;
+    font-family:var(--mono);font-size:12px;color:var(--gold);
+  }
+  .refs li i{color:var(--text-2)}
+  .refs li a{color:var(--gold);font-family:var(--mono);font-size:12.5px}
+  .refs li a:hover{color:var(--gold-hover)}
+
+  /* ---------- links row ---------- */
+  .linkrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .linkrow a{
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.02em;
+    border:1px solid var(--line);border-radius:999px;padding:7px 15px;
+    color:var(--text-2);background:var(--wash-1);
+    display:inline-flex;align-items:center;gap:8px;
+    transition:color .15s ease,border-color .15s ease;
+  }
+  .linkrow a:hover{color:var(--gold);border-color:var(--gold-dim)}
+  .linkrow a b{color:var(--gold);font-weight:600}
+
+  .note{margin-top:18px;font-size:13.5px;color:var(--muted);line-height:1.6}
+  .note b{color:var(--text-2);font-weight:500}
+
+  /* ---------- to-top ---------- */
+  .totop{
+    position:fixed;right:22px;bottom:22px;z-index:40;
+    width:42px;height:42px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .25s ease,color .15s ease;
+  }
+  .totop.show{opacity:1;pointer-events:auto}
+  .totop:hover{color:var(--gold)}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line);padding:44px 0 60px;margin-top:72px}
+  .foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+  .foot .col-thesis{max-width:420px}
+  .foot .col-thesis .t{font-family:var(--mono);font-size:13px;color:var(--text-2);line-height:1.7}
+  .foot .col-thesis .t .k{color:var(--gold)}
+  .foot .copy{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:18px}
+  .foot-links{display:flex;flex-direction:column;gap:11px;text-align:right}
+  .foot-links a{
+    font-family:var(--mono);font-size:13.5px;color:var(--text-2);
+    display:inline-flex;gap:9px;justify-content:flex-end;align-items:center;
+    transition:color .16s ease;
+  }
+  .foot-links a:hover{color:var(--gold)}
+  .foot-links a .arr{color:var(--muted)}
+  @media(max-width:560px){
+    .foot{flex-direction:column;align-items:flex-start}
+    .foot-links{text-align:left}
+    .foot-links a{justify-content:flex-start}
+  }
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+  /* Site header: the same markup and rules on every page. The logo is drawn in the text colour through a mask, so
+     it follows the paper and ink themes. The subheader holds page links, external links and the theme switch. */
+  html{scroll-padding-top:72px}
+  .site-hd{position:sticky;top:0;z-index:50;background:var(--header-bg,var(--bg));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft,var(--line))}
+  .site-hd .wrap,.sub-hd .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  .site-hd .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .site-hd .brand{display:inline-flex;align-items:center;color:var(--text);line-height:0}
+  .site-hd .logo{display:block;width:38px;height:26px;background:currentColor;-webkit-mask:url(/hp-logo.png) center/contain no-repeat;mask:url(/hp-logo.png) center/contain no-repeat}
+  .site-hd .brand:hover .logo{background:var(--gold,var(--accent))}
+  .site-hd .nav-links{display:flex;gap:24px;align-items:center}
+  .site-hd .nav-links a{font-family:var(--mono);font-size:13px;letter-spacing:.02em;color:var(--muted);white-space:nowrap;text-decoration:none;transition:color .18s ease}
+  .site-hd .nav-links a:hover{color:var(--text)}
+  .site-hd .nav-links a[aria-current="page"]{color:var(--text);text-decoration:underline;text-decoration-color:var(--gold,var(--accent));text-decoration-thickness:1px;text-underline-offset:7px}
+  .sub-hd{border-bottom:1px solid var(--line-soft,var(--line))}
+  .sub-hd .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;min-height:44px;padding-top:6px;padding-bottom:6px}
+  .sub-hd .sub-l,.sub-hd .sub-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+  .sub-hd .sub-r{margin-left:auto}
+  .sub-hd a{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--muted);white-space:nowrap;text-decoration:none;transition:color .18s ease}
+  .sub-hd a:hover{color:var(--text)}
+  .sub-hd a.ext{color:var(--gold,var(--accent))}
+  .sub-hd .crumb{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+  .sub-hd .crumb b{color:var(--text);font-weight:500}
+  @media(max-width:600px){.site-hd .wrap,.sub-hd .wrap{padding:0 18px}.sub-hd .wrap{padding-top:6px;padding-bottom:6px}.site-hd .nav-links{gap:18px}}
+
+  /* ---------- post page (why-cache-hits-fail): additions to the essay's rules ---------- */
+  .wrap.shell{padding:64px 28px 40px}
+  @media(max-width:1020px){.wrap.shell{padding-top:44px}}
+  @media(max-width:600px){.wrap.shell{padding-left:18px;padding-right:18px}}
+  .standfirst{font-size:17px;line-height:1.65;color:var(--text-2)}
+  .standfirst a,.article p.body a{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .standfirst a:hover,.article p.body a:hover{color:var(--gold-hover)}
+  .sec > h2 + *{margin-top:22px}
+  .sec > figure.pfig,.sec > details.ptable + p.body,.sec > figure.pfig + p.body{margin-top:26px}
+  figure.pfig{border:1px solid var(--line);border-radius:10px;background:#fcfcfb;padding:10px;overflow-x:auto}
+  figure.pfig img{display:block;width:100%;height:auto;min-width:560px;margin:0 auto}
+  details.ptable{margin-top:12px}
+  details.ptable summary{font-family:var(--mono);font-size:12.5px;color:var(--muted);cursor:pointer;letter-spacing:.02em}
+  details.ptable summary:hover{color:var(--text)}
+  details.ptable .dtable-wrap{margin-top:12px}
+  details.ptable .dtable th,details.ptable .dtable td{white-space:normal;vertical-align:top}
+  details.ptable .dtable th{min-width:110px}
+</style>
+<noscript><style>.reveal{opacity:1;transform:none}.theme-sw{display:none}.copybtn{display:none}</style></noscript>
+</head>
+<body>
+
+<header class="site-hd">
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Hossain Pazooki, home"><span class="logo" aria-hidden="true"></span></a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="/portfolio/">portfolio</a>
+      <a href="/cv/">cv</a>
+      <a href="/blog/" aria-current="page">blog</a>
+    </nav>
+  </div>
+</header>
+<div class="sub-hd">
+  <div class="wrap">
+    <nav class="sub-l" aria-label="Breadcrumb"><span class="crumb"><a href="/blog/">blog</a> / <b>post</b></span></nav>
+    <div class="sub-r"><a class="ext" href="https://github.com/hossainpazooki/prefix-mortality" target="_blank" rel="noopener">code &amp; ledger&nbsp;↗</a><div class="theme-sw" role="group" aria-label="Theme"><button type="button" data-set="paper" aria-pressed="true">paper</button><button type="button" data-set="ink" aria-pressed="false">ink</button></div></div>
+  </div>
+</div>
+
+<main id="top">
+<div class="wrap shell">
+
+  <aside class="toc" aria-label="Contents">
+    <div class="toc-label">Contents</div>
+    <ol>
+      <li><a href="#s1" data-spy="s1"><span class="n">1</span>What the replay resends on every turn</a></li>
+      <li><a href="#s2" data-spy="s2"><span class="n">2</span>The rendered tokens decide where the prefix dies; the policy decides the price</a></li>
+      <li><a href="#s3" data-spy="s3"><span class="n">3</span>What a harness author can do, and what they cannot know</a></li>
+      <li><a href="#s4" data-spy="s4"><span class="n">4</span>Expose cache settings to the client</a></li>
+      <li><a href="#s5" data-spy="s5"><span class="n">5</span>How the numbers were made</a></li>
+    </ol>
+  </aside>
+
+  <article class="article">
+
+    <div class="kicker">prefix-mortality · <a href="/blog/">the blog</a></div>
+    <h1 class="title">Why Cache Hits Fail: Tracing Prefix Reuse in Two Inference Engines</h1>
+
+    <p class="standfirst"><i>The same one-word edit, sent to the same two engines on my desk, came back with four different token counts. Most of the settings that decided them are not on the API I called. Code and ledger at <a href="https://github.com/hossainpazooki/prefix-mortality" target="_blank" rel="noopener">prefix-mortality</a>.</i></p>
+
+    <div class="byline">
+      <span class="who">Hossain Pazooki</span>
+      <span>December 2026</span>
+      <span>12 min read</span>
+    </div>
+
+<!-- POST BODY START -->
+      <p class="body">The number I didn't expect was zero. I changed one word a quarter of the way into a system prompt and resent the request, expecting every server to reuse the 460-odd tokens in front of the edit, give or take. On Qwen3-1.7B, llama.cpp with a single slot did: 458 to 461. vLLM on its CPU backend came in under that, at 448 with 32-token blocks and 384 with 128-token blocks, which makes sense once you know it reuses whole blocks and nothing finer. But llama.cpp b11235 at its defaults, which gave four slots on this machine and a similarity check, reused nothing. Across trials, the request differed only by its nonce, a value that changed with each trial. The same edit landed within a few tokens of the same position. Depending on my command-line flags, I lost anywhere from none to all of the tokens before the edit. Most of those flags were hidden from the API I called.</p>
+      <p class="body">The client could see how many tokens each request reused. Comparing two prompts as the server rendered them, it could find the first token that differs, and so how many shared tokens the request lost. It couldn't see why, because most of the settings that produced the four different prices are not on the OpenAI-compatible API the client is calling: not the block size, and not the similarity threshold that decides which slot a request takes. Beside that API, llama.cpp's <code>GET /props</code> reports the slot count, and vLLM's <code>/metrics</code> publishes the block size as a label; the details are below.</p>
+      <p class="body">These measurements show that gap and argue for a small change on each engine, so that a client can predict a request's reuse, given the state and the slot the request will find.</p>
+    <section class="sec" id="s1">
+      <h2>What the replay resends on every turn</h2>
+      <p class="body">I replayed each recorded history with its system prompt and tool catalog. In my fifty-conversation replay, each opening request contained only the system prompt and the tool catalog. On one slot, every opening after the first reused 4,830 tokens on Qwen3-8B and 5,615 on Llama 3.1 8B. With the greeting that answers it, the same in all fifty, that opening is the head the conversations share. In the twelve-conversation Llama run, requests counted as deaths still reused 5,630 to 5,635 tokens. The longest prompt reaches about 16,000 tokens on Qwen3-8B and 15,630 on Llama 3.1 8B. Servers reuse the key-value state of a prompt that starts the same way as one they have already processed. llama.cpp reports what it reused as <code>cache_n</code>. With <code>--enable-prompt-tokens-details</code>, the measured vLLM build reported <code>cached_tokens</code> and <code>created_cache_tokens</code>: at first output emission, created tokens equalled the tokens in full prompt blocks minus cached tokens.</p>
+      <p class="body">The counters tell me how many tokens I reused. To see how I could have reused more, I read each engine's source. I tested hypotheses on two engines and three models, and the replay compared schedules and slot configurations. Before each evidentiary run I registered the build, flags, model pin and decision rule; hypothesis runs also had a registered prediction rule. A refuter, a separate session that did not write the code, checked every hypothesis result.</p>
+    </section>
+    <section class="sec" id="s2">
+      <h2>The rendered tokens decide where the prefix dies; the policy decides the price</h2>
+      <p class="body">I changed one word in a prompt of about 4,870 tokens and resent it. Call the number of leading tokens the two prompts share <i>d</i>. The prefix up to the edit is identical, and everything after it has to be computed again, even where the text is unchanged. So the server reuses what, exactly?</p>
+      <figure class="pfig"><img src="figures/fig1-four-prices.svg" alt="Figure 1. One edit, one model family, four prices. Tokens reused on the edited request at nine of the 13 edit sites on Qwen3-1.7B, five edit trials per site and configuration, for llama.cpp with one slot, llama.cpp at its defaults, vLLM at block 32 and vLLM at block 128, grouped by edit site." width="820" height="835" loading="lazy" /></figure>
+      <details class="ptable"><summary>Figure 1 as a table</summary>
+        <div class="dtable-wrap"><table class="dtable">
+          <thead><tr><th>edit site (system sites: position in the system text, as a share of its length)</th><th>llama.cpp, one slot</th><th>llama.cpp, defaults</th><th>vLLM, block 32</th><th>vLLM, block 128</th></tr></thead>
+          <tbody>
+            <tr><td>system, 0.000</td><td>32 to 38</td><td>0</td><td>32</td><td>0</td></tr>
+            <tr><td>system, 0.100</td><td>216 to 219</td><td>0</td><td>192</td><td>128</td></tr>
+            <tr><td>system, 0.240</td><td>458 to 461</td><td>0</td><td>448</td><td>384</td></tr>
+            <tr><td>system, 0.270</td><td>510 to 514</td><td>508 to 514</td><td>480 to 512</td><td>384 to 512</td></tr>
+            <tr><td>system, 0.500</td><td>938 to 940</td><td>934 to 939</td><td>928</td><td>896</td></tr>
+            <tr><td>system, 0.999</td><td>1,744 to 1,750</td><td>1,746 to 1,750</td><td>1,728</td><td>1,664</td></tr>
+            <tr><td>tool 04</td><td>3,003 to 3,010</td><td>3,004 to 3,006</td><td>2,976 to 3,008</td><td>2,944</td></tr>
+            <tr><td>tool 13</td><td>4,726 to 4,731</td><td>4,722 to 4,729</td><td>4,704</td><td>4,608</td></tr>
+            <tr><td>user</td><td>4,858 to 4,865</td><td>4,859 to 4,864</td><td>4,832 to 4,864</td><td>4,736</td></tr>
+          </tbody>
+        </table></div>
+      </details>
+      <p class="body">Read down the figure and reuse tracks the edit: almost nothing at the start of the prompt, almost everything at the end. Read across one site's four bars, and the engines disagree on the price. The grey tick marks the smallest common prefix in the five one-slot llama.cpp trials at that site, and it runs through the site's four bars as the reference. llama.cpp with one slot reuses exactly <i>d</i>, the longest common prefix. For a prompt of <i>n</i> tokens, vLLM caps <i>d</i> at <i>n</i> − 1 because it always recomputes the last token for logits. It then rounds down to a multiple of its block size <i>B</i>, in these CPU runs and when the prefix is resident. Rounding cost up to 127 tokens at block 128 and up to 31 at block 32. The pale tail of a bar spans the reuse observed across trials, which can jump a whole block as the nonce changes. llama.cpp at its defaults is a cliff rather than a rounding. With four slots here, llama.cpp chose the idle slot sharing the largest prefix above 10 percent of the new prompt. If none qualified, it chose the least recently used idle slot. At each of the three low sites, that slot was empty and no state was restored, so they read 0. On Qwen3-1.7B the largest share with zero reuse was 0.0950, and the smallest with full prefix reuse was 0.1044.</p>
+      <p class="body">I replayed all fifty recorded conversations turn by turn on one llama.cpp slot, one conversation at a time. On four slots, I interleaved the two, six and twelve conversations with the most turns. I counted a death when a request reused fewer tokens than it shared from the start with its own conversation's previous request.</p>
+      <figure class="pfig"><img src="figures/fig2-lifespan.svg" alt="Figure 2. Lifespan along real conversations. Share of prompt tokens reused on llama.cpp for Qwen3-8B and Llama 3.1 8B under four schedules: all fifty conversations one at a time on one slot, and the two, six and twelve with the most turns interleaved on four slots, with the deaths and requests under each." width="720" height="490" loading="lazy" /></figure>
+      <details class="ptable"><summary>Figure 2 as a table</summary>
+        <div class="dtable-wrap"><table class="dtable">
+          <thead><tr><th>schedule</th><th>share reused, Qwen</th><th>share reused, Llama</th><th>deaths, Qwen and Llama, of requests per model</th></tr></thead>
+          <tbody>
+            <tr><td>one slot, all fifty conversations one at a time</td><td>0.9593</td><td>0.9667</td><td>0 and 0 of 762</td></tr>
+            <tr><td>four slots, 2 interleaved</td><td>0.8258</td><td>0.8111</td><td>48 and 54 of 90</td></tr>
+            <tr><td>four slots, 6 interleaved</td><td>0.7757</td><td>0.7590</td><td>115 and 132 of 188</td></tr>
+            <tr><td>four slots, 12 interleaved</td><td>0.7347</td><td>0.7454</td><td>213 and 229 of 297</td></tr>
+          </tbody>
+        </table></div>
+      </details>
+      <p class="body">Share is total prompt tokens reused divided by total prompt tokens sent. Death counts are in Qwen, Llama order, and each denominator applies to one model. With one conversation at a time, on one slot, nothing dies: each turn extends the held prompt, and the only loss is each conversation's own new text. Interleave the two, six and twelve conversations with the most turns on the default four slots, and the share falls on both model families. Pooled over the interleaved runs, the median death cost 2,511 tokens on Qwen and 2,485 on Llama. The interleaved request finds the other conversation's prompt in the slot. On the similarity path, the simulator searched the prompt cache only when the common prefix covered less than half the held prompt. Otherwise the request reused the shared head and recomputed its own suffix. The least-recently-used path always searched. A cached candidate had to keep at least a quarter of its own tokens and strictly improve both the kept fraction and the similarity. At six conversations on Qwen, the simulator predicted 60 restores in 76 searches.</p>
+      <p class="body">I used the server's source, the registered constants and the stored token lists to predict reuse. The server's count matched on all 2,374 counted requests across seven runs. Three more requests fell too close to a threshold to count. The responses reported reuse. The saves, restores and evictions are what the simulation predicted on the way to it; the responses report none of them. On Llama under a pinned template date, 1,337 requests matched the same way: 1,040 of them re-ran the one-, two- and six-conversation schedules, and 297 were new, at twelve.</p>
+      <p class="body">The third measurement changes nothing in the conversation. It sends four variants of the same request to vLLM at block 32 and block 128.</p>
+      <figure class="pfig"><img src="figures/fig3-drift.svg" alt="Figure 3. Drift the client did not mean. Cached and created tokens in full blocks, for a request of about 4,870 tokens on vLLM, in four variants at two block sizes, the one variant that lost its prefix first." width="760" height="458" loading="lazy" /></figure>
+      <details class="ptable"><summary>Figure 3 as a table</summary>
+        <div class="dtable-wrap"><table class="dtable">
+          <thead><tr><th>variant</th><th>effect on the rendered prompt</th><th>cached / created, block 32</th><th>cached / created, block 128</th></tr></thead>
+          <tbody>
+            <tr><td>tool property order</td><td>first reordered tool at share 0.44 of the prompt</td><td>2,112 / 2,752</td><td>2,048 / 2,816</td></tr>
+            <tr><td>thinking switched off</td><td>4 tokens appended after the generation prompt</td><td>4,864 / 0</td><td>4,864 / 0</td></tr>
+            <tr><td>thinking switched on</td><td>render identical</td><td>4,864 / 0</td><td>4,864 / 0</td></tr>
+            <tr><td>function keys reversed in the top-level <code>tools</code> field</td><td>render identical: the server normalises their order before rendering</td><td>4,832 or 4,864 / 0</td><td>4,864 / 0</td></tr>
+          </tbody>
+        </table></div>
+      </details>
+      <p class="body">One variant, a reordered tool property, kills the prefix at the first reordered tool. For it, block 128 reported 2,048 cached and 2,816 created, and block 32 reported 2,112 cached and 2,752 created: the 64-token difference is in both full-block counters. The other three variants created no full block. At both block sizes, vLLM reported 4,864 cached and 0 created, with one exception. One key-order prompt at block 32 was 4,863 tokens long, capping its hit at 4,832. The template can drift on its own, too, because one that writes today's date into the system header renders the same conversation differently tomorrow.</p>
+      <p class="body">The API the client calls omits the values behind these three figures. They include the block size, the similarity threshold, the half-of-held-prompt search rule and the size of the prompt cache. With an 8,192 MiB cache, the simulation matches the reuse measured at twelve conversations on Qwen and predicts eleven evictions.</p>
+    </section>
+    <section class="sec" id="s3">
+      <h2>What a harness author can do, and what they cannot know</h2>
+      <p class="body">Three things harness authors do routinely were measured on llama.cpp. In the midpoint trims on both 8B models, the defaults reused the prefix up to the cut and recomputed the kept tail. One slot with <code>--cache-reuse 256</code> shifted it and reused <i>n</i> − 1. The tested summary and its tail were recomputed in all three configurations. Switching to a second model and back reused <i>n</i> − 1 with four children allowed and both models loaded, and 0 with one allowed. After a bare one-slot restart the resend reused 0. Saving and restoring the slot brought reuse back to <i>n</i> − 1.</p>
+      <p class="body">Each of these is a policy with a parameter: the reuse chunk, the number of children, the slot-save path. I predicted trim reuse from both rendered token lists and the reuse setting. For switches and restarts I also used the operation sequence: the router's <code>/models</code> reported which children were loaded, and the explicit slot save and restore returned token counts. None of the settings come back on the API the client calls. At the pins, llama.cpp's <code>/props</code> reports the build, the slot count, the slot context and whether the server is sleeping. Neither it nor the optional <code>/metrics</code> reports the cache size, the similarity threshold, the reuse chunk, the idle-slot flags or the idle timer. vLLM's <code>/version</code> reports the version and <code>/v1/models</code> identifies the model. Block size is absent there and on <code>/v1/chat/completions</code>, <code>/tokenize</code> and <code>/detokenize</code>. With default stats logging, <code>/metrics</code> publishes <code>block_size</code> as a string label on <code>vllm:cache_config_info</code> for each engine, and <code>--disable-log-stats</code> suppresses that gauge. <code>VLLM_SERVER_DEV_MODE</code> enables <code>/server_info</code>, which returns the full configuration and logs a security warning.</p>
+      <p class="body">So a client can compare the tokens the server rendered for two requests, find the first that differs, and see from the reported reuse how many shared tokens a request lost. With the rendered prefix and the applicable settings, I can predict reuse in the controlled edit trials. On a shared server I can only estimate it, because I do not know the state and the slot the request will find, and the API I am calling gives me neither the settings nor that state. It also cannot tell "the server rounded my prefix down" from "the server chose a different slot" from "the server evicted my state". The API does not expose enough to predict, explain, or separate the causes of cache cost.</p>
+    </section>
+    <section class="sec" id="s4">
+      <h2>Expose cache settings to the client</h2>
+      <p class="body">For vLLM, the fields already exist: they are the labels of <code>vllm:cache_config_info</code> on <code>/metrics</code>. The request is to make <code>block_size</code> available and typed on a <code>/v1/…</code> endpoint for clients that reach the model through a gateway and never see <code>/metrics</code>. <code>block_size</code> is the unit a cache hit lands on for a model with one KV cache group, as measured here; on a hybrid model, hits land on a unit derived from its KV cache groups or set by <code>prefix_match_unit</code>, and <code>block_size</code> alone does not give that. I would use a typed <code>block_size</code> to predict hits only where it equals the effective hit unit.</p>
+      <p class="body">For llama.cpp, <code>GET /props</code> already carries <code>total_slots</code>. The request is to add <code>cache_ram</code>, <code>slot_prompt_similarity</code>, <code>cache_reuse</code>, <code>cache_idle_slots</code>, <code>kv_unified</code> and <code>sleep_idle_seconds</code> beside it.</p>
+      <p class="body">With those fields and the rendered prefix, a harness can predict reuse where it knows the state the request will find, as in the controlled edit trials, and order its stable content accordingly. Explaining a particular loss takes more: request-level evidence of the state the server found, which settings do not give. See also vLLM issue <a href="https://github.com/vllm-project/vllm/issues/60044" target="_blank" rel="noopener">#60044</a>.</p>
+      <p class="body">Two documentation notes ride along. vLLM's <code>created_cache_tokens</code> is finalized at the first output emission and counts only the prompt's full blocks that were not a hit. An identical, fully held resend never reports full reuse: llama.cpp gives <i>n</i> − 1, and this vLLM configuration gives that value rounded down to a whole block.</p>
+    </section>
+    <section class="sec" id="s5">
+      <h2>How the numbers were made</h2>
+      <p class="body">Every measurement above is in a public, hash-chained ledger at <a href="https://github.com/hossainpazooki/prefix-mortality/blob/56a6c1cc69cfb5ca64d5491db54fd1e90a4aecb3/ledger/ledger.md" target="_blank" rel="noopener">ledger/ledger.md</a>. Before each evidentiary run I registered the build, the flags, the model file hash and the rule that would decide it; hypothesis runs also had a registered prediction rule. Exploratory requests sent before a registration are identified separately and are not evidence. Records and request bodies are committed under <code>corpus/</code>, and the summariser refuses a record whose configuration hash does not match. Thirteen separate language-model sessions from the author's model family checked their assigned figures or source claims with their own code and an exported tree. They had no server access and relied on the recorded responses. Twenty-four hypotheses survived. Corrections are entries of their own, including the ledger's correction of its own description of the servers' interfaces. The builds were llama.cpp b11235 on Apple Silicon and vLLM b6d8e8af on its CPU backend. Hypothesis results came from three models: Qwen3-8B, Qwen3-1.7B and Llama 3.1 8B. I measured no latency. Requests were sent one at a time. vLLM's figures are on one model family and one backend. A fourth model, SmolLM3-3B, passed both llama.cpp controls; its vLLM scramble control failed by construction at block 32, and at block 128 the server refused to start for lack of memory on this machine.</p>
+    </section>
+<!-- POST BODY END -->
+
+  </article>
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="col-thesis">
+      <div class="t"><span class="k">claim</span> → <span class="k">evidence</span> → <span class="k">limits, stated</span>.<br />No number without a committed artifact behind it.</div>
+      <div class="copy">© 2026 Hossain Pazooki</div>
+    </div>
+    <div class="foot-links">
+      <a href="/blog/">all posts <span class="arr">→</span></a>
+      <a href="https://github.com/hossainpazooki/prefix-mortality" target="_blank" rel="noopener">code &amp; ledger — GitHub <span class="arr">↗</span></a>
+      <a href="mailto:hossain@pazooki.com">hossain@pazooki.com <span class="arr">→</span></a>
+    </div>
+  </div>
+</footer>
+
+<button type="button" class="totop" id="totop" aria-label="Back to top">↑</button>
+
+<script>
+  // Contents scroll-spy
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[data-spy]'));
+    if(!links.length || !('IntersectionObserver' in window)) return;
+    var map = {};
+    links.forEach(function(a){ map[a.getAttribute('data-spy')] = a; });
+    var current = null;
+    function activate(id){
+      if(current === id) return;
+      current = id;
+      links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('data-spy') === id); });
+    }
+    var targets = links.map(function(a){ return document.getElementById(a.getAttribute('data-spy')); }).filter(Boolean);
+    var io = new IntersectionObserver(function(entries){
+      var visible = entries.filter(function(e){ return e.isIntersecting; });
+      if(visible.length){
+        activate(visible[0].target.id);
+      }
+    }, {rootMargin:'-20% 0px -70% 0px', threshold:0});
+    targets.forEach(function(t){ io.observe(t); });
+    activate(targets[0] && targets[0].id);
+  })();
+
+  // Copy buttons
+  (function(){
+    document.querySelectorAll('.copybtn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var el = document.getElementById(btn.getAttribute('data-copy'));
+        if(!el) return;
+        var text = el.textContent;
+        function done(){ btn.textContent = 'copied ✓'; setTimeout(function(){ btn.textContent = 'copy'; }, 1600); }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done, function(){});
+        } else {
+          var r = document.createRange(); r.selectNodeContents(el);
+          var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+          try { document.execCommand('copy'); done(); } catch(e){}
+          s.removeAllRanges();
+        }
+      });
+    });
+  })();
+
+  // Back to top
+  (function(){
+    var b = document.getElementById('totop');
+    if(!b) return;
+    window.addEventListener('scroll', function(){
+      b.classList.toggle('show', window.scrollY > 900);
+    }, {passive:true});
+    b.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+  })();
+
+  // Scroll reveal
+  (function(){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = document.querySelectorAll('.reveal');
+    if(reduce || !('IntersectionObserver' in window)){
+      items.forEach(function(el){ el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:0.08});
+    items.forEach(function(el){ io.observe(el); });
+  })();
+</script>
+
+<script>
+(function(){
+  var META = { paper:'#F6F4EE', ink:'#0A1424' };
+  var meta = document.getElementById('metatheme');
+  var btns = document.querySelectorAll('.theme-sw button');
+  function apply(t){
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('hp-theme', t); } catch(e){}
+    if (meta) meta.setAttribute('content', META[t] || META.ink);
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.set === t)); });
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ apply(b.dataset.set); }); });
+  apply(document.documentElement.dataset.theme === 'ink' ? 'ink' : 'paper');
+})();
+</script>
+</body>
+</html>
