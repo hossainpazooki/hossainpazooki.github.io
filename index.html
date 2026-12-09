@@ -8,20 +8,20 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<title>Hossain Pazooki — LLM Inference &amp; Agentic Systems</title>
-<meta name="description" content="Hossain Pazooki — LLM Inference &amp; Agentic Systems. Three series: KV-cache reuse (Carryover, NeurIPS 2026 Workshop on Long Context Foundation Models; prefix mortality), ML under selective feedback (essay), and three planes for agents that act: evaluation, execution, provenance (baseline, intent, datum). Five years building observability and release gates that are proven able to fail." />
+<title>Hossain Pazooki — LLM inference and agent systems</title>
+<meta name="description" content="Hossain Pazooki — LLM inference and agent systems. I study how reusing a cache changes a language model’s predictions. KV-cache reuse (Carryover, NeurIPS 2026 Workshop on Long Context Foundation Models; prefix mortality), selective feedback (essay) and engineering projects in evaluation, execution and provenance (baseline, intent, datum). Five years across production roles at Orawell, Engager and 3DEO, including drift monitoring and release testing." />
 <link rel="canonical" href="https://hossainpazooki.github.io/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Hossain Pazooki" />
 <meta property="og:url" content="https://hossainpazooki.github.io/" />
-<meta property="og:title" content="Hossain Pazooki — LLM Inference &amp; Agentic Systems" />
-<meta property="og:description" content="Three series: KV-cache reuse, ML under selective feedback, and three planes for agents that act: evaluation, execution, provenance. Five years building observability and release gates that are proven able to fail." />
+<meta property="og:title" content="Hossain Pazooki — LLM inference and agent systems" />
+<meta property="og:description" content="I study how reusing a cache changes a language model’s predictions. KV-cache reuse, selective feedback and engineering projects in evaluation, execution and provenance. Five years across production roles at Orawell, Engager and 3DEO, including drift monitoring and release testing." />
 <meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="Hossain Pazooki — LLM Inference &amp; Agentic Systems" />
-<meta name="twitter:description" content="Three series: KV-cache reuse, ML under selective feedback, and three planes for agents that act: evaluation, execution, provenance. Five years building observability and release gates that are proven able to fail." />
+<meta name="twitter:title" content="Hossain Pazooki — LLM inference and agent systems" />
+<meta name="twitter:description" content="I study how reusing a cache changes a language model’s predictions. KV-cache reuse, selective feedback and engineering projects in evaluation, execution and provenance. Five years across production roles at Orawell, Engager and 3DEO, including drift monitoring and release testing." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root{
     color-scheme:light;
@@ -36,10 +36,10 @@
     --muted:#6F6F6F;
     --gold:#8A6217;
     --gold-dim:#D3BE8F;
-    --gold-hover:#B07C1E;
+    --gold-hover:#704D10;
     --header-bg:rgba(255,255,255,.85);
     --maxw:760px;
-    --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+    --sans:'Source Sans 3',system-ui,-apple-system,sans-serif;
     --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
   }
 
@@ -95,10 +95,9 @@
   .brand .dot{color:var(--gold)}
   .nav-links{display:flex;gap:24px;align-items:center}
   .nav-links a{
-    font-family:var(--mono);
-    font-size:13px;
+    font-size:14px;
+    font-weight:500;
     color:var(--muted);
-    letter-spacing:.02em;
     white-space:nowrap;
     transition:color .18s ease;
   }
@@ -110,28 +109,17 @@
   .hero{padding:72px 0 44px}
   .name{
     font-weight:400;
-    font-size:clamp(40px,7.2vw,64px);
+    font-size:clamp(40px,7.2vw,60px);
     line-height:1.02;
-    letter-spacing:-.03em;
+    letter-spacing:-.02em;
     text-wrap:balance;
     margin-bottom:18px;
   }
   .headline{
-    font-family:var(--mono);
-    font-size:13.5px;
-    font-weight:500;
-    letter-spacing:.16em;
-    text-transform:uppercase;
-    color:var(--gold);
+    font-size:17px;
+    font-weight:400;
+    color:var(--text-2);
     margin-bottom:30px;
-  }
-  .headline::before{
-    content:"";
-    width:18px;height:1px;
-    background:var(--gold);
-    display:inline-block;
-    vertical-align:middle;
-    margin-right:.8em;
   }
   .paper-line{
     max-width:620px;
@@ -141,15 +129,11 @@
   }
   .paper-line b{color:var(--text);font-weight:500}
   .elsewhere{
-    display:flex;flex-wrap:wrap;gap:12px 28px;
+    display:flex;flex-wrap:wrap;gap:8px 24px;
     margin-top:30px;
-    font-family:var(--mono);font-size:13px;color:var(--text-2);
+    font-size:14px;font-weight:500;
   }
-  .elsewhere a{display:inline-flex;align-items:center;gap:9px;transition:color .18s ease}
-  .elsewhere a:hover{color:var(--text)}
-  .elsewhere svg{width:20px;height:20px;fill:var(--gold);flex:none;transition:fill .18s ease}
-  .elsewhere a:hover svg{fill:var(--gold-hover)}
-  @media(max-width:600px){.hero{padding:52px 0 36px}.headline{font-size:12.5px;letter-spacing:.14em}}
+  @media(max-width:600px){.hero{padding:32px 0 24px}.headline{margin-bottom:12px}.elsewhere{margin-top:16px}}
 
   /* ---------- sections ---------- */
   section.s{
@@ -161,24 +145,13 @@
     margin-bottom:18px;
   }
   .s-head h2{
-    font-family:var(--mono);
-    font-size:12px;
-    font-weight:500;
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    color:var(--muted);
-  }
-  .s-head h2::before{
-    content:"";
-    width:18px;height:1px;
-    background:var(--gold);
-    display:inline-block;
-    vertical-align:middle;
-    margin-right:.8em;
+    font-size:19px;
+    font-weight:600;
+    color:var(--text);
   }
   .s-head h2 a{transition:color .18s ease}
   .s-head h2 a:hover{color:var(--text)}
-  .s-head .aside{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .s-head .aside{font-size:14px;color:var(--muted)}
   .s-head .aside a{color:var(--gold);transition:color .18s ease}
   .s-head .aside a:hover{color:var(--gold-hover)}
 
@@ -191,46 +164,50 @@
 
   /* ---------- series rows ---------- */
   .tags{display:inline-flex;gap:6px;flex-wrap:wrap}
-  .tag{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);border-radius:999px;padding:2px 9px}
+  .tag{font-family:var(--mono);font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);border-radius:999px;padding:2px 9px}
   .lead{margin-bottom:22px}
   .row+.row{margin-top:20px;padding-top:20px;border-top:1px solid var(--line-soft)}
   .row-h{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
-  .row-t{font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.012em;text-wrap:balance;transition:color .18s ease}
+  .row-t{font-size:19px;font-weight:600;line-height:1.25;letter-spacing:-.012em;text-wrap:balance;transition:color .18s ease}
   .row-t:hover{color:var(--gold-hover)}
-  .row-m{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.5}
+  .row-m{font-size:14px;color:var(--muted);line-height:1.5}
   .row-m .st{color:var(--gold)}
-  .row p{font-size:15px;line-height:1.62;color:var(--text-2);max-width:660px}
+  .row p{font-size:16px;line-height:1.55;color:var(--text-2);max-width:660px}
+  .row p + p{margin-top:8px}
   .row p b{color:var(--text);font-weight:500}
-  .row-l{margin-top:9px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .row-l{margin-top:9px;font-size:14px;color:var(--muted)}
   .row-l a{color:var(--gold);transition:color .18s ease}
   .row-l a:hover{color:var(--gold-hover)}
-  .row-l .pend{color:var(--muted)}
+  .row-l .slug{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+  .row-h .row-l{margin-top:2px}
+  .lead.after{margin:24px 0 0}
   .row-l .sep{color:var(--line);margin:0 10px}
 
   /* ---------- planes ---------- */
-  .planes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .plane{display:flex;flex-direction:column;gap:6px;padding:16px 16px 18px;border:1px solid var(--line-soft);border-radius:6px;background:var(--panel);transition:border-color .18s ease,background .18s ease}
+  .planes{display:grid;grid-template-columns:1fr;gap:14px}
+  .plane{display:grid;grid-template-columns:170px minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 24px;padding:16px 16px 18px;border:1px solid var(--line-soft);border-radius:6px;background:var(--panel);transition:border-color .18s ease,background .18s ease}
   .plane:hover{border-color:var(--gold-dim);background:var(--panel-2)}
-  .plane-k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-  .plane-n{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:.06em;color:var(--text)}
-  .plane-d{font-size:13.5px;line-height:1.5;color:var(--text-2)}
-  @media(max-width:600px){.planes{grid-template-columns:1fr}}
+  .plane-k{grid-column:1;font-family:var(--mono);font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--gold)}
+  .plane-n{grid-column:1;font-size:17px;font-weight:600;color:var(--text)}
+  .plane-d{grid-column:2;grid-row:1 / span 2;font-size:15px;line-height:1.5;color:var(--text-2)}
+  @media(max-width:600px){.plane{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.plane-d{grid-column:1;grid-row:auto}}
 
   /* ---------- roles ---------- */
   .role{display:grid;grid-template-columns:120px 1fr;gap:2px 24px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line-soft)}
   .role:last-child{border-bottom:1px solid var(--line-soft)}
   .role-o{font-weight:600;font-size:15px;grid-row:span 2;align-self:start}
-  .role-m{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .role-m{font-size:14px;color:var(--muted)}
+  .role-m .dt{font-family:var(--mono);font-size:12px}
   .role-d{font-size:14.5px;line-height:1.55;color:var(--text-2);max-width:620px}
   @media(max-width:600px){.role{grid-template-columns:1fr}.role-o{grid-row:auto}}
 
   /* ---------- contact ---------- */
   .contact{display:grid;grid-template-columns:168px 1fr;gap:10px 28px;align-items:baseline}
-  .contact .k{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-  .contact .v{font-family:var(--mono);font-size:13.5px;color:var(--text-2)}
+  .contact .k{font-size:14px;color:var(--muted)}
+  .contact .v{font-size:14px;color:var(--text-2)}
+  .contact .v.lit{font-family:var(--mono);font-size:13px}
   .contact .v a{transition:color .18s ease}
   .contact .v a:hover{color:var(--text)}
-  .contact .v .pend{color:var(--muted)}
   @media(max-width:600px){.contact{grid-template-columns:1fr;gap:2px 0}.contact .k{margin-top:10px}}
 
   /* ---------- footer ---------- */
@@ -265,6 +242,8 @@
   .sub-hd .crumb{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
   .sub-hd .crumb b{color:var(--text);font-weight:500}
   @media(max-width:600px){.site-hd .wrap,.sub-hd .wrap{padding:0 18px}.sub-hd .wrap{padding-top:6px;padding-bottom:6px}.site-hd .nav-links{gap:18px}}
+  /* Homepage type: the header links in the page's sans, after the shared block above */
+  .site-hd .nav-links a{font-family:var(--sans);font-size:14px;font-weight:500;letter-spacing:normal}
 </style>
 </head>
 <body>
@@ -286,12 +265,12 @@
   <section class="hero">
     <div class="wrap">
       <h1 class="name">Hossain Pazooki</h1>
-      <p class="headline">LLM Inference &amp; Agentic Systems</p>
-      <p class="paper-line">Three series below: <a class="ln" href="#kv-cache"><b>KV-cache reuse</b></a>, what a cached context is worth after a handoff and what ends it before one; <a class="ln" href="#ml"><b>ML under selective feedback</b></a>, grading a model on the cases it was never allowed to see; and <a class="ln" href="#architecture"><b>evaluation · execution · provenance</b></a>, three planes for agents that take irreversible actions.</p>
-      <nav class="elsewhere" aria-label="Elsewhere">
-        <a href="https://github.com/hossainpazooki" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-        <a href="https://www.linkedin.com/in/hossainpazooki" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>
-        <a href="mailto:hossain@pazooki.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2.6V18h18V6.6l-9 6.3-9-6.3zM4.3 6l7.7 5.4L19.7 6H4.3z"/></svg>Email</a>
+      <p class="headline">LLM inference and agent systems</p>
+      <p class="paper-line">I study how reusing a cache changes a language model’s predictions.</p>
+      <nav class="elsewhere" aria-label="Sections">
+        <a class="ln" href="#kv-cache">KV-cache reuse</a>
+        <a class="ln" href="#ml">Selective feedback</a>
+        <a class="ln" href="#architecture">Engineering projects</a>
       </nav>
     </div>
   </section>
@@ -303,15 +282,16 @@
         <h2>KV-cache reuse</h2>
         <span class="tags"><span class="tag">research</span><span class="tag">open source</span></span>
       </div>
-      <p class="lead">Two measurements of one margin: <b>what a cached context is still worth after a handoff, and what ends it before one.</b> Hypotheses sealed before any run, results on a hash-chained ledger, outcomes reported as decided.</p>
+      <p class="lead">Two measurements of one margin: <b>what a cached context is still worth after a handoff, and what ends it before one.</b></p>
 
       <article class="row">
         <div class="row-h">
           <a class="row-t" href="https://carryover.pub" target="_blank" rel="noopener">Carryover Effects in KV Caches Reused in Agentic Workflows and RL Training</a>
           <span class="row-m">first author · NeurIPS 2026 Workshop on Long Context Foundation Models</span>
+          <div class="row-l"><a href="https://carryover.pub" target="_blank" rel="noopener">Read the paper ↗</a><span class="sep">·</span><span class="k">code</span> <a class="slug" href="https://github.com/hossainpazooki/linear-ceiling" target="_blank" rel="noopener">linear-ceiling ↗</a><span class="sep">·</span><a class="slug" href="https://github.com/hossainpazooki/lag-ladder" target="_blank" rel="noopener">lag-ladder ↗</a></div>
         </div>
-        <p>A cached state is valid for the reader only if the same text and weights produced it. Agent handoffs violate this because they rebuild prompts, which shifts shared tokens. RL trainers that retain caches across policy updates violate the second condition. In both cases, even with hypotheses and thresholds set before any run, a reused cache may first pass standard checks by matching a fresh cache key and remaining consistent on held-out text. But the reader’s predictions on the served text may still change, sometimes significantly. <b>Always verify a reused cache based on the reader’s current predictions, not just its keys.</b></p>
-        <div class="row-l"><span class="k">paper</span> <a href="https://carryover.pub" target="_blank" rel="noopener">carryover.pub ↗</a><span class="sep">·</span><span class="k">code</span> <a href="https://github.com/hossainpazooki/linear-ceiling" target="_blank" rel="noopener">linear-ceiling ↗</a><span class="sep">·</span><a href="https://github.com/hossainpazooki/lag-ladder" target="_blank" rel="noopener">lag-ladder ↗</a><span class="sep">·</span><span class="k">arXiv</span> <span class="pend">pending</span></div>
+        <p><b>Always verify a reused cache based on the reader’s current predictions, not just its keys.</b></p>
+        <p>A cached state is valid for the reader only if the same text and weights produced it. Agent handoffs violate this because they rebuild prompts, which shifts shared tokens. RL trainers that retain caches across policy updates violate the second condition. At handoffs, cached keys could stay within tolerance while predictions changed. After policy updates, predictions could stay close on held-out text and shift on the initial policy’s completions. Check reuse on the kind of text the reader will serve.</p>
       </article>
 
       <article class="row">
@@ -320,8 +300,25 @@
           <span class="row-m">post · prefix-mortality</span>
         </div>
         <p>The same one-word edit, sent to the same two engines on my desk, came back with four different token counts. Most of the settings that decided them are not on the API I called. <b>The API does not expose enough to predict, explain, or separate the causes of cache cost.</b></p>
-        <div class="row-l"><span class="k">post</span> <a href="/blog/why-cache-hits-fail/">Why Cache Hits Fail →</a><span class="sep">·</span><span class="k">code</span> <a href="https://github.com/hossainpazooki/prefix-mortality" target="_blank" rel="noopener">prefix-mortality ↗</a></div>
+        <div class="row-l"><span class="k">post</span> <a href="/blog/why-cache-hits-fail/">Why Cache Hits Fail →</a><span class="sep">·</span><span class="k">code</span> <a class="slug" href="https://github.com/hossainpazooki/prefix-mortality" target="_blank" rel="noopener">prefix-mortality ↗</a></div>
       </article>
+
+      <p class="lead after">Decision rules were registered before their tests. The ledgers distinguish those verdicts from descriptive measurements.</p>
+    </div>
+  </section>
+
+  <!-- INDUSTRY EXPERIENCE -->
+  <section class="s" id="production">
+    <div class="wrap">
+      <div class="s-head">
+        <h2>Industry experience</h2>
+        <span class="aside"><a href="/cv/">full cv →</a></span>
+      </div>
+      <div class="roles">
+        <div class="role"><span class="role-o">Orawell</span><span class="role-m">AI/ML engineer → tech lead · <span class="dt">2024–2026</span> · New York</span><span class="role-d">Owned the EKS platform a HIPAA-aligned org ran on; CI/CD gated by 450+ tests with auto-rollback. Led incident response on a calibration drift; rebuilt the decision layer as a verification gate.</span></div>
+        <div class="role"><span class="role-o">Engager</span><span class="role-m">co-founder / founding engineer · <span class="dt">2022–2024</span> · New York</span><span class="role-d">Sole engineer, zero to one: data model, Python/PostgreSQL backend, React/TypeScript frontend, AWS deployment and releases.</span></div>
+        <div class="role"><span class="role-o">3DEO</span><span class="role-m">founding ML engineer · <span class="dt">2020–2022</span> · Los Angeles</span><span class="role-d">A unified data layer linking process parameters to outcomes; model-serving hooks with drift monitoring against ground truth.</span></div>
+      </div>
     </div>
   </section>
 
@@ -340,51 +337,36 @@
           <span class="row-m">essay · closed-loop default detection</span>
         </div>
         <p>Stress-tests a probability-of-default model under selective labels and reports the severity at which it breaks; the operating frontier as a distribution, not a point.</p>
-        <div class="row-l"><span class="k">essay</span> <a href="/blog/when-you-cant-measure-what-matters/">When You Can't Measure What Matters →</a><span class="sep">·</span><span class="k">code</span> <a href="https://github.com/hossainpazooki/closed-loop-default-detection" target="_blank" rel="noopener">closed-loop-default-detection ↗</a></div>
+        <div class="row-l"><a href="/blog/when-you-cant-measure-what-matters/">Read the essay →</a><span class="sep">·</span><span class="k">code</span> <a class="slug" href="https://github.com/hossainpazooki/closed-loop-default-detection" target="_blank" rel="noopener">closed-loop-default-detection ↗</a></div>
       </article>
     </div>
   </section>
 
-  <!-- SERIES: EVALUATION · EXECUTION · PROVENANCE -->
+  <!-- ENGINEERING PROJECTS -->
   <section class="s" id="architecture">
     <div class="wrap">
       <div class="s-head">
-        <h2><a href="/portfolio/">Evaluation · Execution · Provenance</a></h2>
-        <span class="aside"><a href="/portfolio/">the three planes, in full →</a></span>
+        <h2>Engineering projects</h2>
+        <span class="aside"><a href="/portfolio/">Explore the three planes →</a></span>
       </div>
-      <p class="lead">Everything I build sits in one cut: <b>evaluation for what is measured, execution for what may act, and provenance for the record both rest on.</b></p>
+      <p class="lead">I organize my portfolio around evaluation, execution and provenance: <b>evaluation for what is measured, execution for what may act, and provenance for the record both rest on.</b></p>
 
       <div class="planes">
         <a class="plane" href="/baseline/">
           <span class="plane-k">01 · evaluation</span>
           <span class="plane-n">BASELINE</span>
-          <span class="plane-d">measures how far SEC-reported fundamentals move between the day they were filed and today's restated figures; each measurement is a dated, machine-checked row</span>
+          <span class="plane-d">Compares SEC fundamentals as of a chosen historical date with today's restated figures. Each measurement has a dated, machine-checked row.</span>
         </a>
         <a class="plane" href="/intent/">
           <span class="plane-k">02 · execution</span>
           <span class="plane-n">INTENT</span>
-          <span class="plane-d">before an AI agent moves money or files a report, it declares the intent; a deterministic gate authorizes or refuses it under a human-signed policy; TypeSafe AI's Jev scores, never decides</span>
+          <span class="plane-d">A deterministic gate authorizes or refuses a declared action under a human-signed policy. In one reporting example, TypeSafe AI's Jev supplies a recorded score.</span>
         </a>
         <a class="plane" href="/datum/">
           <span class="plane-k">03 · provenance</span>
           <span class="plane-n">DATUM</span>
-          <span class="plane-d">twelve rules and one shared row format for three data repositories: every published number traces to a dated, hash-bound row, credited only after its check has been seen to fail</span>
+          <span class="plane-d">Twelve rules and one shared row format for three data repositories. Published numbers must trace to dated, hash-bound rows. Each check earns credit by detecting its planted failure.</span>
         </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRODUCTION -->
-  <section class="s" id="production">
-    <div class="wrap">
-      <div class="s-head">
-        <h2>Production</h2>
-        <span class="aside"><a href="/cv/">full cv →</a></span>
-      </div>
-      <div class="roles">
-        <div class="role"><span class="role-o">Orawell</span><span class="role-m">tech lead · 2024 – 2026 · New York</span><span class="role-d">HIPAA-aligned platform on EKS; CI/CD gated by 450+ tests with auto-rollback; on-call and incident lead. A calibration-drift incident closed by rebuilding the gate to fail closed, not silent.</span></div>
-        <div class="role"><span class="role-o">Engager</span><span class="role-m">technical co-founder · 2022 – 2024 · New York</span><span class="role-d">Sole engineer from zero to one: data model, Python/PostgreSQL backend, React/TypeScript frontend, AWS deployment and releases end to end.</span></div>
-        <div class="role"><span class="role-o">3DEO</span><span class="role-m">founding ML engineer · 2020 – 2022 · Los Angeles</span><span class="role-d">A unified data layer joining process parameters to outcomes, and model-serving hooks with drift monitoring against ground truth.</span></div>
       </div>
     </div>
   </section>
@@ -397,15 +379,13 @@
       </div>
       <div class="contact">
         <span class="k">email</span>
-        <span class="v"><a href="mailto:hossain@pazooki.com">hossain@pazooki.com <span class="go">→</span></a></span>
+        <span class="v lit"><a href="mailto:hossain@pazooki.com">hossain@pazooki.com <span class="go">→</span></a></span>
         <span class="k">github</span>
-        <span class="v"><a href="https://github.com/hossainpazooki" target="_blank" rel="noopener">github.com/hossainpazooki <span class="go">↗</span></a></span>
+        <span class="v lit"><a href="https://github.com/hossainpazooki" target="_blank" rel="noopener">github.com/hossainpazooki <span class="go">↗</span></a></span>
         <span class="k">linkedin</span>
-        <span class="v"><a href="https://www.linkedin.com/in/hossainpazooki" target="_blank" rel="noopener">linkedin.com/in/hossainpazooki <span class="go">↗</span></a></span>
+        <span class="v lit"><a href="https://www.linkedin.com/in/hossainpazooki" target="_blank" rel="noopener">linkedin.com/in/hossainpazooki <span class="go">↗</span></a></span>
         <span class="k">scholar</span>
         <span class="v"><a href="https://scholar.google.com/citations?user=XVFs01sAAAAJ" target="_blank" rel="noopener">Google Scholar <span class="go">↗</span></a></span>
-        <span class="k">arxiv</span>
-        <span class="v"><span class="pend">pending</span></span>
         <span class="k">education</span>
         <span class="v">B.S. Electrical Engineering, University of Southern California</span>
       </div>
