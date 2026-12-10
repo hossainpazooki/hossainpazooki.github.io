@@ -184,6 +184,15 @@
   @media(max-width:1020px){
     .toc{position:static;margin-bottom:40px;border:1px solid var(--line);border-radius:8px;padding:16px 14px;background:var(--ink-2)}
   }
+  /* contents: on narrow screens the contents collapse behind their label */
+  .toc .toc-d > summary{list-style:none;cursor:default}
+  .toc .toc-d > summary::-webkit-details-marker{display:none}
+  @media(max-width:1020px){
+    .toc .toc-d > summary{cursor:pointer;margin-bottom:0}
+    .toc .toc-d > summary::after{content:" +";color:var(--gold)}
+    .toc .toc-d[open] > summary{margin-bottom:16px}
+    .toc .toc-d[open] > summary::after{content:" \2212"}
+  }
 
   .article{max-width:720px}
   .article > * + *{margin-top:22px}
@@ -296,11 +305,11 @@
     background:var(--ink-2);padding:18px 14px 12px;overflow-x:auto;
   }
   .fig-body svg{display:block;width:100%;height:auto;min-width:540px}
-  .fig .foot{
+  .fig .fig-foot{
     margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--muted);
     letter-spacing:.03em;line-height:1.6;
   }
-  .fig .foot a{color:var(--gold)}
+  .fig .fig-foot a{color:var(--gold)}
   /* svg text + marks inherit theme */
   .svg-t{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
   .svg-t2{font-family:var(--mono);font-size:10.5px;fill:var(--text-2)}
@@ -373,6 +382,19 @@
   .dtable .fail{color:var(--block);font-weight:600}
   .dtable .hi{color:var(--gold);font-weight:600}
 
+  /* ---------- scroll cue: a shade at the edge where a figure or table continues ---------- */
+  .fig-body,.dtable-wrap{
+    --shade:color-mix(in srgb,var(--text) 26%,transparent);
+    background:
+      linear-gradient(to right,var(--ink-2) 35%,transparent) left center/32px 100% no-repeat local,
+      linear-gradient(to left,var(--ink-2) 35%,transparent) right center/32px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%,var(--shade),transparent) left center/16px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%,var(--shade),transparent) right center/16px 100% no-repeat scroll,
+      var(--ink-2);
+    background-color:var(--ink-2);
+  }
+  table.dtable{background:transparent}
+
   /* ---------- install / code panel ---------- */
   .install{
     margin-top:22px;
@@ -412,6 +434,7 @@
   }
   .citeq i{color:var(--text-2)}
   .citeq a{color:var(--gold);word-break:break-all}
+  .citeq{overflow-wrap:anywhere}
 
   /* ---------- references ---------- */
   .refs{margin-top:22px;counter-reset:ref}
@@ -504,6 +527,11 @@
   .sub-hd .crumb{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
   .sub-hd .crumb b{color:var(--text);font-weight:500}
   @media(max-width:600px){.site-hd .wrap,.sub-hd .wrap{padding:0 18px}.sub-hd .wrap{padding-top:6px;padding-bottom:6px}.site-hd .nav-links{gap:18px}}
+
+  /* ---------- side margin (as the cache post): .shell's padding no longer cancels .wrap's ---------- */
+  .wrap.shell{padding:64px 28px 40px}
+  @media(max-width:1020px){.wrap.shell{padding-top:44px}}
+  @media(max-width:600px){.wrap.shell{padding-left:18px;padding-right:18px}}
 </style>
 <noscript><style>.reveal{opacity:1;transform:none}.theme-sw{display:none}.copybtn{display:none}</style></noscript>
 </head>
@@ -531,7 +559,8 @@
 
   <!-- CONTENTS -->
   <aside class="toc" aria-label="Contents">
-    <div class="toc-label">Contents</div>
+    <details class="toc-d" open>
+    <summary class="toc-label">Contents</summary>
     <ol>
       <li><a href="#s1" data-spy="s1"><span class="n">1</span>The selective-labels problem</a></li>
       <li><a href="#s2" data-spy="s2"><span class="n">2</span>The harness: plant the truth, hide it honestly</a></li>
@@ -547,7 +576,9 @@
       <li><a href="#citation" data-spy="citation"><span class="n">§</span>Citation</a></li>
       <li><a href="#references" data-spy="references"><span class="n">§</span>References</a></li>
     </ol>
+    </details>
   </aside>
+<script>(function(){var d=document.querySelector('.toc-d');if(!d||!window.matchMedia)return;var m=window.matchMedia('(max-width:1020px)');function s(){d.open=!m.matches}s();if(m.addEventListener)m.addEventListener('change',s);else if(m.addListener)m.addListener(s);d.addEventListener('toggle',function(){if(!m.matches&&!d.open)d.open=true})})();</script>
 
   <!-- ARTICLE -->
   <article class="article">
@@ -622,7 +653,7 @@
             </defs>
           </svg>
         </div>
-        <div class="foot">the harness's generators reproduce exactly this censoring: truth is planted for every row, then hidden through the approval mechanism — see <a href="#code-data">code &amp; data</a>.</div>
+        <div class="fig-foot">the harness's generators reproduce exactly this censoring: truth is planted for every row, then hidden through the approval mechanism — see <a href="#code-data">code &amp; data</a>.</div>
       </div>
 
       <p class="body">The standard escapes each concede the problem they set out to solve:</p>
@@ -706,7 +737,7 @@
             </defs>
           </svg>
         </div>
-        <div class="foot">the loop's control metric is declined-cohort expected calibration error<sup class="cite"><a href="#references">[7]</a></sup> with target ≤ 0.10; everything else is reporting.</div>
+        <div class="fig-foot">the loop's control metric is declined-cohort expected calibration error<sup class="cite"><a href="#references">[7]</a></sup> with target ≤ 0.10; everything else is reporting.</div>
       </div>
 
       <p class="body">Three commitments separate this from a simulation that flatters its subject:</p>
@@ -818,7 +849,7 @@
             <text x="426" y="188" class="svg-t2" fill="var(--ch-blue)">0.097 ✓</text>
           </svg>
         </div>
-        <div class="foot">data: <code>artifacts/loop_frontier*.csv</code>, seed 42, committed in the repo — the table below is the same numbers.</div>
+        <div class="fig-foot">data: <code>artifacts/loop_frontier*.csv</code>, seed 42, committed in the repo — the table below is the same numbers.</div>
       </div>
 
       <div class="dtable-wrap reveal">
@@ -907,7 +938,7 @@
             <text x="588" y="258" text-anchor="end" class="svg-t2" fill="var(--ch-blue)">harness economics — collapses ↓ 0.0024</text>
           </svg>
         </div>
-        <div class="foot">data: EMP columns of the committed frontier CSVs · naive lever · exploration priced at <code>$2,800/label</code> (157 bought labels, $439,578) — see the <a href="https://github.com/hossainpazooki/closed-loop-default-detection/blob/master/CHANGELOG.md" target="_blank" rel="noopener">v0.2.0 release notes</a> for the reading caveats.</div>
+        <div class="fig-foot">data: EMP columns of the committed frontier CSVs · naive lever · exploration priced at <code>$2,800/label</code> (157 bought labels, $439,578) — see the <a href="https://github.com/hossainpazooki/closed-loop-default-detection/blob/master/CHANGELOG.md" target="_blank" rel="noopener">v0.2.0 release notes</a> for the reading caveats.</div>
       </div>
 
       <div class="dtable-wrap reveal">
