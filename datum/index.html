@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#ECEFE8" id="metatheme" />
-<script>(function(){var t='paper';try{var s=localStorage.getItem('hp-theme')||localStorage.getItem('baseline-theme');t=s==='ink'?'ink':'paper'}catch(e){}var d=document.documentElement;d.dataset.theme=t;d.classList.add('js');})();</script>
+<meta name="theme-color" content="#FFFFFF" />
+<script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
@@ -22,37 +22,30 @@
 <meta name="twitter:description" content="A data platform is credited by what its gates have shown, never by what its author says, and a gate counts only after it has been seen to fail." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root{
     color-scheme:light;
-    --bg:#ECEFE8;
-    --text:#17201B;
-    --muted:#56645C;
-    --muted-2:#838983;
-    --line:#B7C3BB;
-    --line-soft:#D0D5CE;
-    --chip:#E2E7DE;
-    --accent:#1D4F7A;
-    --circle:#D1C1A1;
-    --measure:752px;   /* the masthead column */
-    --prose:700px;     /* running text, narrower than the masthead */
-    --prose-rule:668px;/* running text inside an inset rule */
-    --serif:'Times New Roman',Times,'Liberation Serif','Nimbus Roman',serif;
+    --ink:#FFFFFF;
+    --ink-2:#FAFAFA;
+    --panel:#FFFFFF;
+    --panel-2:#F5F5F5;
+    --line:#D9D9D9;
+    --line-soft:#EAEAEA;
+    --text:#1A1A1A;
+    --text-2:#444444;
+    --muted:#6F6F6F;
+    --gold:#8A6217;
+    --gold-dim:#D3BE8F;
+    --gold-hover:#704D10;
+    --header-bg:rgba(255,255,255,.85);
+    --maxw:760px;
+    --sans:'Source Sans 3',system-ui,-apple-system,sans-serif;
     --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
-  }
-
-  :root[data-theme="ink"]{
-    color-scheme:dark;
-    --bg:#0F1512;
-    --text:#DDE5DF;
-    --muted:#98A69C;
-    --muted-2:#77857B;
-    --line:#2C3A33;
-    --line-soft:#232E28;
-    --chip:#1A231E;
-    --accent:#84B4DE;
-    --circle:#6B5F45;
+    --title:clamp(32px,5vw,48px);
+    --frame:1080px;
+    --prose:660px;     /* running text: the homepage's measure */
+    --prose-rule:620px;/* running text inside an inset rule */
   }
 
   *{box-sizing:border-box;margin:0;padding:0}
@@ -60,24 +53,23 @@
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
   body{
-    background:var(--bg);
+    background:var(--ink);
     color:var(--text);
-    font-family:var(--serif);
+    font-family:var(--sans);
     font-size:17px;
     line-height:1.6;
     text-rendering:optimizeLegibility;
     -webkit-font-smoothing:antialiased;
-    transition:background-color .25s ease,color .25s ease;
   }
 
-  a{color:inherit}
-  ::selection{background:var(--accent);color:var(--bg)}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--gold);color:var(--ink)}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
 
   code{
     font-family:var(--mono);
     font-size:.82em;
-    background:var(--chip);
+    background:var(--panel-2);
     padding:.1em .38em;
     border-radius:3px;
     /* keep internal spaces (`//~ ERROR`) but let a long path break rather than
@@ -87,11 +79,42 @@
     overflow-wrap:anywhere;
   }
 
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:var(--header-bg);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    height:60px;
+  }
+  .brand{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:.04em;
+    color:var(--text);
+  }
+  .brand .dot{color:var(--gold)}
+  .nav-links{display:flex;gap:24px;align-items:center}
+  .nav-links a{
+    font-size:14px;
+    font-weight:500;
+    color:var(--muted);
+    white-space:nowrap;
+    transition:color .18s ease;
+  }
+  .nav-links a:hover{color:var(--text)}
+  @media(max-width:600px){.nav-links{gap:16px}}
+  @media(max-width:420px){.nav-links a.hideable{display:none}}
+
   /* ---------- shell ---------- */
   .page{
-    max-width:1360px;
+    max-width:var(--frame);
     margin:0 auto;
-    padding:44px 88px 0;
+    padding:44px 28px 0;
     display:grid;
     grid-template-columns:272px minmax(0,1fr);
     gap:64px;
@@ -100,7 +123,6 @@
   /* grid items default to min-width:auto; without this a long token widens
      the track instead of wrapping inside it */
   .toc,main{min-width:0}
-  main{max-width:var(--measure)}
 
   /* ---------- table of contents ---------- */
   .toc{
@@ -115,12 +137,9 @@
   @media (max-height:856px){
     .toc{max-height:calc(100vh - 88px);overflow-y:auto}
   }
-  .toc h2{
-    font-size:15px;
-    font-weight:400;
-    color:var(--muted);
-    margin-bottom:24px;
-  }
+  .toc{top:104px}
+  @media (max-height:916px) and (min-width:901px){.toc{max-height:calc(100vh - 148px);overflow-y:auto}}
+  .toc h2{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;color:var(--muted);margin-bottom:24px}
   .toc ol{
     list-style:none;
     border-left:1px solid var(--line);
@@ -138,39 +157,28 @@
     text-align:right;
     font-variant-numeric:tabular-nums;
   }
-  .toc a{text-decoration:none}
-  .toc a:hover,.toc a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+  .toc a{color:var(--text-2);text-decoration:none;transition:color .18s ease}
+  .toc a:hover{color:var(--gold-hover)}
   .toc ul{list-style:none}
   .toc ul li{padding:0 0 14px 0}
 
   /* ---------- masthead ---------- */
-  .eyebrow{
-    font-family:var(--mono);
-    font-size:13px;
-    letter-spacing:.34em;
-    color:var(--muted);
-    margin-bottom:26px;
-  }
-  h1{
-    font-weight:400;
-    font-size:52px;
-    line-height:60px;
-    letter-spacing:-.005em;
-    margin-bottom:76px;
-  }
+  .eyebrow{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+  h1{font-family:var(--sans);font-weight:400;font-size:var(--title);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+
+  /* the page's own links, in the homepage's line of links */
+  .page-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:30px;font-size:14px;font-weight:500}
+  .page-links a{color:var(--gold);border-bottom:1px solid var(--gold-dim);white-space:nowrap;transition:color .18s ease,border-color .18s ease}
+  .page-links a:hover{color:var(--gold-hover);border-bottom-color:var(--gold-hover)}
+  @media(max-width:600px){.page-links{margin-top:16px}}
 
   /* ---------- sections ---------- */
-  section{margin-bottom:76px}
-  h2.sec{
-    font-weight:400;
-    font-size:25px;
-    line-height:1.3;
-    margin-bottom:22px;
-  }
+  section{margin-top:76px;color:var(--text-2)}
+  h2.sec{font-family:var(--sans);font-size:19px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:18px}
   p{margin-bottom:20px;max-width:var(--prose)}
   p:last-child{margin-bottom:0}
-  .note{color:var(--muted);font-size:15px}
-  .sig{color:var(--muted);font-style:italic;margin-top:34px}
+  .note{color:var(--muted);font-size:14px}
+  .sig{color:var(--muted);margin-top:34px}
 
   /* ---------- the rules ---------- */
   .rule{
@@ -183,32 +191,27 @@
     position:absolute;
     left:20px;top:0;
     width:1px;height:100%;
-    background:var(--text);
+    background:var(--line);
   }
   .rule:last-child::before{height:calc(100% - 46px)}
   .rule .num{
     position:absolute;
     left:2px;top:2px;
     width:37px;height:37px;
-    border:1px solid var(--circle);
+    border:1px solid var(--gold-dim);
     border-radius:50%;
-    background:var(--bg);
+    background:var(--ink);
     display:grid;place-items:center;
-    font-size:15px;
-    color:var(--muted);
+    font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;
+    color:var(--gold);
     font-variant-numeric:tabular-nums;
   }
-  .rule h3{
-    font-weight:400;
-    font-size:32px;
-    line-height:1.2;
-    margin-bottom:14px;
-  }
+  .rule h3{font-size:17px;font-weight:600;line-height:1.3;color:var(--text);padding-top:9px;margin-bottom:8px}
   .lift{
-    color:var(--accent);
-    font-size:1.15em;
-    line-height:1.5;
-    margin-bottom:22px;
+    color:var(--gold);
+    font-size:1em;
+    line-height:1.55;
+    margin-bottom:16px;
   }
   .lifted{
     text-decoration:underline;
@@ -232,7 +235,7 @@
     content:"\25B6";
     font-size:9px;
     line-height:1;
-    color:var(--muted-2);
+    color:var(--muted);
     transform:translateY(-1px);
   }
   details[open]>summary::before{content:"\25BC"}
@@ -261,53 +264,41 @@
   }
   #reference .ref:last-of-type{border-bottom:1px solid var(--line)}
   #reference summary{font-size:17px;color:var(--text)}
-  #reference .fold{color:var(--text)}
+  #reference .fold{color:var(--text-2)}
+  strong{color:var(--text);font-weight:500}
+  .ref + .ref strong{font-weight:600}
 
+  /* the footer keeps the homepage's column */
+  footer.wrap{max-width:var(--maxw);margin-left:auto;margin-right:auto;padding:0 28px}
+  @media(max-width:600px){footer.wrap{padding:0 18px}}
+  footer.wrap{margin-top:76px}
+  .go{color:var(--gold)}
   /* ---------- footer ---------- */
-  footer{
-    max-width:1360px;
-    margin:0 auto;
-    padding:30px 88px 56px;
+  .foot{
     border-top:1px solid var(--line-soft);
-    font-family:var(--mono);
-    font-size:12px;
-    color:var(--muted);
-    display:flex;
-    flex-wrap:wrap;
-    gap:16px 28px;
-    align-items:center;
-    justify-content:space-between;
+    padding:22px 0 46px;
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12px;color:var(--muted);
   }
-  footer a{text-decoration:none;border-bottom:1px solid var(--line)}
-  footer a:hover{color:var(--text);border-bottom-color:var(--accent)}
-  .themer{display:flex;gap:2px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
-  .themer button{
-    font:inherit;
-    background:none;border:0;
-    color:var(--muted);
-    padding:5px 11px;
-    cursor:pointer;
-  }
-  .themer button[aria-pressed="true"]{background:var(--chip);color:var(--text)}
-  html:not(.js) .themer{display:none}
+  .foot a{transition:color .18s ease}
+  .foot a:hover{color:var(--text)}
 
   /* ---------- narrow ---------- */
   @media (max-width:900px){
     .page{
+      max-width:var(--maxw);
       grid-template-columns:1fr;
       gap:52px;
-      padding:34px 24px 0;
+      padding:34px 28px 0;
     }
     .toc{position:static;max-height:none;overflow:visible;font-size:17px}
     .toc ol li{grid-template-columns:34px 1fr;gap:8px}
-    footer{padding:26px 24px 44px}
-    h1{font-size:34px;margin-bottom:52px}
-    h2.sec,.rule h3{font-size:24px}
     .rule{padding-left:60px;padding-bottom:40px}
     .rule::before{left:17px}
     .rule .num{width:33px;height:33px}
     body{font-size:16px}
   }
+  @media(max-width:600px){.page{padding-left:18px;padding-right:18px}}
   /* Site header: the same markup and rules on every page. The logo is drawn in the text colour through a mask, so
      it follows the paper and ink themes. The subheader holds page links, external links and the theme switch. */
   html{scroll-padding-top:72px}
@@ -331,8 +322,8 @@
   .sub-hd .crumb{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
   .sub-hd .crumb b{color:var(--text);font-weight:500}
   @media(max-width:600px){.site-hd .wrap,.sub-hd .wrap{padding:0 18px}.sub-hd .wrap{padding-top:6px;padding-bottom:6px}.site-hd .nav-links{gap:18px}}
-  .toc{top:104px}
-  @media (max-height:916px) and (min-width:901px){.toc{max-height:calc(100vh - 148px);overflow-y:auto}}
+  /* Homepage type: the header links in the page's sans, after the shared block above */
+  .site-hd .nav-links a{font-family:var(--sans);font-size:14px;font-weight:500;letter-spacing:normal}
 </style>
 </head>
 <body>
@@ -347,13 +338,6 @@
     </nav>
   </div>
 </header>
-<div class="sub-hd">
-  <div class="wrap">
-    <nav class="sub-l" aria-label="Breadcrumb"><span class="crumb"><a href="/portfolio/">portfolio</a> / <b>datum</b></span></nav>
-    <div class="sub-r"><a class="ext" href="https://github.com/hossainpazooki/datum" target="_blank" rel="noopener">GitHub&nbsp;↗</a></div>
-  </div>
-</div>
-
 <div class="page">
 
   <nav class="toc" aria-label="Contents">
@@ -384,6 +368,7 @@
     <p class="eyebrow">03 · PROVENANCE — DATUM</p>
     <h1>A data platform is credited by what its gates have shown, never by what its author says, and a gate counts only after it has been seen to fail.</h1>
 
+<p class="page-links"><a class="ext" href="https://github.com/hossainpazooki/datum" target="_blank" rel="noopener">GitHub&nbsp;↗</a></p>
     <!-- ============ why this exists ============ -->
     <section id="why">
       <h2 class="sec">Why this exists</h2>
@@ -710,39 +695,13 @@
   </main>
 </div>
 
-<footer>
-  <span>The text and the conformance pack: <a href="https://github.com/hossainpazooki/datum">github.com/hossainpazooki/datum</a></span>
-  <span>
-    <a href="/">hossainpazooki.com</a>
-    <span class="themer" role="group" aria-label="Theme">
-      <button type="button" data-set="paper" aria-pressed="true">paper</button><button type="button" data-set="ink" aria-pressed="false">ink</button>
-    </span>
-  </span>
-</footer>
+<footer class="wrap">
+    <div class="foot">
+      <span>© 2026 Hossain Pazooki · New York</span>
+      <span><a href="https://hossainpazooki.com" target="_blank" rel="noopener">hossainpazooki.com <span class="go">↗</span></a></span>
+    </div>
+  </footer>
 
-<script>
-(function(){
-  var root=document.documentElement,
-      meta=document.getElementById('metatheme'),
-      btns=Array.prototype.slice.call(document.querySelectorAll('.themer button'));
-  function apply(t){
-    t = t==='ink' ? 'ink' : 'paper';
-    root.dataset.theme=t;
-    if(meta) meta.setAttribute('content', t==='ink' ? '#0F1512' : '#ECEFE8');
-    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.set===t)); });
-  }
-  btns.forEach(function(b){
-    b.addEventListener('click',function(){
-      var t=b.dataset.set;
-      try{ localStorage.setItem('hp-theme',t); }catch(e){}
-      apply(t);
-    });
-  });
-  var s=null;
-  try{ s=localStorage.getItem('hp-theme')||localStorage.getItem('baseline-theme'); }catch(e){}
-  apply(s==='ink'?'ink':'paper');
-})();
-</script>
 
 </body>
 </html>

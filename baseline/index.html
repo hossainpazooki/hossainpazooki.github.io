@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#F6F4EE" id="metatheme" />
-<script>(function(){var t='paper';try{var s=localStorage.getItem('hp-theme')||localStorage.getItem('baseline-theme');t=s==='ink'?'ink':'paper'}catch(e){}var d=document.documentElement;d.dataset.theme=t;d.classList.add('js');})();</script>
+<meta name="theme-color" content="#FFFFFF" />
+<script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
@@ -13,46 +13,30 @@
 <meta name="description" content="Restated fundamentals are parallax: the same fact appears in two places from two viewpoints. A shift becomes a measurement only across a baseline you can cite — and the dated, machine-checked rows live in the ledger." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root{
     color-scheme:light;
-    --ink:#F6F4EE;
-    --ink-2:#EFECE2;
-    --panel:#FCFBF7;
-    --panel-2:#F1EEE5;
-    --line:#D8D3C4;
-    --line-soft:#E5E1D4;
-    --text:#1E232C;
-    --text-2:#454D5C;
-    --muted:#6C7484;
+    --ink:#FFFFFF;
+    --ink-2:#FAFAFA;
+    --panel:#FFFFFF;
+    --panel-2:#F5F5F5;
+    --line:#D9D9D9;
+    --line-soft:#EAEAEA;
+    --text:#1A1A1A;
+    --text-2:#444444;
+    --muted:#6F6F6F;
     --gold:#8A6217;
     --gold-dim:#D3BE8F;
-    --gold-hover:#B07C1E;
-    --blue:#2D5FA3;
-    --header-bg:rgba(246,244,238,.8);
-    --wash-1:rgba(30,35,44,.025);
-    --maxw:1080px;
-    --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+    --gold-hover:#704D10;
+    --header-bg:rgba(255,255,255,.85);
+    --maxw:760px;
+    --sans:'Source Sans 3',system-ui,-apple-system,sans-serif;
     --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
-  }
-  :root[data-theme="ink"]{
-    color-scheme:dark;
-    --ink:#0A1424;
-    --ink-2:#0D1930;
-    --panel:#101E38;
-    --panel-2:#142440;
-    --line:#1D3050;
-    --line-soft:#172942;
-    --text:#E9EEF8;
-    --text-2:#B8C5DB;
-    --muted:#7F92B0;
-    --gold:#E0A436;
-    --gold-dim:#7a5d22;
-    --gold-hover:#f3c269;
-    --blue:#6CA7E8;
-    --header-bg:rgba(10,20,36,.72);
-    --wash-1:rgba(255,255,255,.012);
+    --title:clamp(32px,5vw,48px);
+    --frame:1080px;
+    --blue:#2D5FA3;
+    --wash-1:rgba(26,26,26,.025);
   }
 
   *{box-sizing:border-box;margin:0;padding:0}
@@ -66,21 +50,15 @@
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
     overflow-x:hidden;
-    transition:background-color .25s ease,color .25s ease;
   }
   a{color:inherit;text-decoration:none}
   ::selection{background:var(--gold);color:var(--ink)}
   :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
   .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  @media(max-width:600px){.wrap{padding:0 18px}}
+  main > section.wrap{max-width:var(--frame)}
 
-  .eyebrow{
-    font-family:var(--mono);font-size:12px;font-weight:500;
-    letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
-  }
-  .eyebrow::before{
-    content:"";width:18px;height:1px;background:var(--gold);
-    display:inline-block;vertical-align:middle;margin-right:.8em;
-  }
+  .eyebrow{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;text-transform:uppercase;color:var(--gold)}
 
   /* ---------- header ---------- */
   header{
@@ -89,45 +67,36 @@
     backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line-soft);
   }
-  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    height:60px;
+  }
   .brand{
-    font-family:var(--mono);font-weight:600;font-size:15px;letter-spacing:.04em;
-    color:var(--text);display:inline-flex;align-items:center;gap:.5em;white-space:nowrap;
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:.04em;
+    color:var(--text);
   }
   .brand .dot{color:var(--gold)}
-  .brand .up{color:var(--muted);font-weight:400;font-size:12px;margin-right:2px}
   .nav-links{display:flex;gap:24px;align-items:center}
   .nav-links a{
-    font-family:var(--mono);font-size:13px;color:var(--muted);
-    letter-spacing:.02em;white-space:nowrap;transition:color .18s ease;
+    font-size:14px;
+    font-weight:500;
+    color:var(--muted);
+    white-space:nowrap;
+    transition:color .18s ease;
   }
   .nav-links a:hover{color:var(--text)}
-  .nav-links a.ext{color:var(--gold)}
-  .nav-links a.ext:hover{color:var(--gold-hover)}
-  .theme-sw{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:4px}
-  .theme-sw button{
-    font-family:var(--mono);font-size:10.5px;font-weight:600;
-    letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
-    background:transparent;border:0;padding:6px 12px;cursor:pointer;
-    transition:color .18s ease,background .18s ease;
-  }
-  .theme-sw button+button{border-left:1px solid var(--line)}
-  .theme-sw button[aria-pressed="true"]{color:var(--gold);background:rgba(138,98,23,.08)}
-  :root[data-theme="ink"] .theme-sw button[aria-pressed="true"]{background:rgba(224,164,54,.08)}
-  @media(max-width:520px){.nav-links a.hideable{display:none}}
+  @media(max-width:600px){.nav-links{gap:16px}}
+  @media(max-width:420px){.nav-links a.hideable{display:none}}
 
   /* ---------- hero ---------- */
   .hero{padding:56px 0 8px}
-  .hero .eyebrow{display:block;position:relative;padding-left:calc(18px + .8em);margin-bottom:20px}
-  .hero .eyebrow::before{position:absolute;left:0;top:.8em;margin:0}
-  .name{
-    font-family:'Space Grotesk',var(--sans);
-    font-weight:600;
-    font-size:clamp(32px,5vw,52px);
-    line-height:1.06;letter-spacing:-.02em;margin-bottom:18px;
-  }
+  .hero .eyebrow{display:block;margin-bottom:20px}
+  .name{font-family:var(--sans);font-weight:400;font-size:var(--title);line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin-bottom:18px}
   .name .ln2{color:var(--text-2)}
-  .lede{max-width:660px;font-size:clamp(15.5px,2.3vw,17.5px);line-height:1.65;color:var(--text-2)}
+  .lede{max-width:620px;font-size:17px;line-height:1.6;color:var(--text-2)}
   .lede b{color:var(--text);font-weight:500}
 
   /* ---------- the instrument ---------- */
@@ -142,9 +111,8 @@
     position:absolute;top:-10px;right:22px;
     background:var(--ink);
     padding:1px 12px;
-    font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+    font-family:var(--mono);font-size:12px;letter-spacing:.16em;
     color:var(--gold);
-    transition:background-color .25s ease;
   }
   .bench svg{display:block;width:100%;height:auto;max-width:880px;margin:0 auto}
 
@@ -153,13 +121,13 @@
   .o-base{stroke:var(--gold);stroke-width:2.6}
   .o-sight{stroke:var(--blue);stroke-width:1.4;fill:none}
   .o-obj{fill:var(--gold)}
-  .o-nd{fill:var(--ink);stroke:var(--blue);stroke-width:1.6;transition:fill .25s ease}
+  .o-nd{fill:var(--ink);stroke:var(--blue);stroke-width:1.6}
   .o-pp{fill:var(--blue)}
   .o-shift{stroke:var(--text);stroke-width:1.3}
   .o-tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;fill:var(--muted)}
   .o-lab{font-family:var(--mono);font-size:12.5px;fill:var(--text-2)}
-  .o-au{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;fill:var(--gold)}
-  .o-shift-lab{font-family:var(--mono);font-size:12px;font-weight:600;fill:var(--text)}
+  .o-au{font-family:var(--mono);font-size:12px;letter-spacing:.06em;fill:var(--gold)}
+  .o-shift-lab{font-family:var(--mono);font-size:12px;fill:var(--text)}
 
   /* the loop: the viewpoint alternates; the fact does not move */
   @keyframes vpA{0%,40%{opacity:1}48%,90%{opacity:.14}98%,100%{opacity:1}}
@@ -182,17 +150,17 @@
 
   .bench-cap{
     margin-top:10px;text-align:center;
-    font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.03em;
+    font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.03em;
   }
   .bench-cap .k{color:var(--gold)}
 
   /* ---------- the pointer ---------- */
   .cta-row{
-    margin:26px 0 0;
+    max-width:704px;margin:26px auto 0;
     display:flex;gap:12px;flex-wrap:wrap;align-items:center;
   }
   a.cta{
-    font-family:var(--mono);font-size:13.5px;font-weight:600;
+    font-family:var(--sans);font-size:14px;font-weight:600;
     color:var(--gold);border:1px solid var(--gold);border-radius:6px;
     padding:12px 18px;background:transparent;
     transition:background .18s ease,color .18s ease;
@@ -200,7 +168,7 @@
   a.cta:hover{background:var(--gold);color:var(--ink)}
   .chips{display:flex;gap:10px;flex-wrap:wrap}
   .chips a{
-    font-family:var(--mono);font-size:11.5px;color:var(--text-2);
+    font-family:var(--mono);font-size:12px;color:var(--text-2);
     border:1px solid var(--line);border-radius:4px;padding:9px 12px;
     background:var(--panel);
     transition:background .18s ease,border-color .18s ease;
@@ -208,13 +176,20 @@
   .chips a:hover{background:var(--panel-2);border-color:var(--muted)}
   .chips a .go{color:var(--gold)}
 
-  footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:20px 0 44px}
+  /* the footer keeps the homepage's column */
+  footer.wrap{max-width:var(--maxw);margin-left:auto;margin-right:auto;padding:0 28px}
+  @media(max-width:600px){footer.wrap{padding:0 18px}}
+  footer.wrap{margin-top:44px}
+  .go{color:var(--gold)}
+  /* ---------- footer ---------- */
   .foot{
-    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    border-top:1px solid var(--line-soft);
+    padding:22px 0 46px;
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;
     font-family:var(--mono);font-size:12px;color:var(--muted);
   }
-  .foot a{color:var(--gold)}
-  .foot a:hover{color:var(--gold-hover)}
+  .foot a{transition:color .18s ease}
+  .foot a:hover{color:var(--text)}
 
   .reveal{opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease}
   .reveal.in{opacity:1;transform:none}
@@ -242,8 +217,10 @@
   .sub-hd .crumb{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
   .sub-hd .crumb b{color:var(--text);font-weight:500}
   @media(max-width:600px){.site-hd .wrap,.sub-hd .wrap{padding:0 18px}.sub-hd .wrap{padding-top:6px;padding-bottom:6px}.site-hd .nav-links{gap:18px}}
+  /* Homepage type: the header links in the page's sans, after the shared block above */
+  .site-hd .nav-links a{font-family:var(--sans);font-size:14px;font-weight:500;letter-spacing:normal}
 </style>
-<noscript><style>.reveal{opacity:1;transform:none}.bench{border-color:var(--gold-dim)}.bench-tab{opacity:1}.theme-sw{display:none}</style></noscript>
+<noscript><style>.reveal{opacity:1;transform:none}.bench{border-color:var(--gold-dim)}.bench-tab{opacity:1}</style></noscript>
 </head>
 <body>
 
@@ -257,13 +234,6 @@
     </nav>
   </div>
 </header>
-<div class="sub-hd">
-  <div class="wrap">
-    <nav class="sub-l" aria-label="Breadcrumb"><span class="crumb"><a href="/portfolio/">portfolio</a> / <b>baseline</b></span></nav>
-    <div class="sub-r"><a class="ext" href="https://baseline-beryl.vercel.app/" target="_blank" rel="noopener">ledger&nbsp;↗</a><div class="theme-sw" role="group" aria-label="Theme"><button type="button" data-set="paper" aria-pressed="true">paper</button><button type="button" data-set="ink" aria-pressed="false">ink</button></div></div>
-  </div>
-</div>
-
 <main id="top">
   <section class="hero">
     <div class="wrap">
@@ -330,13 +300,12 @@
   </section>
 </main>
 
-<footer>
-  <div class="wrap foot">
-    <span>hp / baseline — the separation that turns a shift into a measurement.</span>
-    <span><a href="https://baseline-beryl.vercel.app/" target="_blank" rel="noopener">ledger ↗</a>
-      &nbsp;·&nbsp; <a href="/">hossainpazooki.github.io</a></span>
-  </div>
-</footer>
+<footer class="wrap">
+    <div class="foot">
+      <span>© 2026 Hossain Pazooki · New York</span>
+      <span><a href="https://hossainpazooki.com" target="_blank" rel="noopener">hossainpazooki.com <span class="go">↗</span></a></span>
+    </div>
+  </footer>
 
 <script>
 (function(){
@@ -351,19 +320,6 @@
     }, { threshold:.15 });
     revealed.forEach(function(el){ io.observe(el); });
   }
-  var META_COLORS = { paper:'#F6F4EE', ink:'#0A1424' };
-  var meta = document.getElementById('metatheme');
-  var swBtns = document.querySelectorAll('.theme-sw button');
-  function applyTheme(t){
-    document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('hp-theme', t); } catch(e){}
-    if (meta) meta.setAttribute('content', META_COLORS[t] || META_COLORS.paper);
-    swBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.set === t)); });
-  }
-  swBtns.forEach(function(b){
-    b.addEventListener('click', function(){ applyTheme(b.dataset.set); });
-  });
-  applyTheme(document.documentElement.dataset.theme === 'ink' ? 'ink' : 'paper');
 })();
 </script>
 </body>
