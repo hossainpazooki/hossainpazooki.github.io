@@ -164,7 +164,17 @@
     font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.02em;
     display:flex;gap:8px 20px;flex-wrap:wrap;
   }
-  .post .p-foot .lnk{color:var(--gold)}
+  .post .p-foot .lnk{color:var(--gold);position:relative;z-index:1}
+  .post .p-foot .lnk:hover{text-decoration:underline;text-underline-offset:3px}
+  /* The title's link is stretched over the card, so the whole card opens the post; the GitHub link sits above it
+     and opens the repository. A link cannot sit inside a link. */
+  .post h2 a::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0}
+  /* Keyboard focus on the title's link draws the ring around the card. Without :has, the browser keeps its own
+     ring on the title. */
+  @supports selector(:has(a)){
+    .post:has(h2 a:focus-visible){outline:2px solid var(--gold);outline-offset:3px}
+    .post h2 a:focus-visible{outline:none}
+  }
 
   footer{border-top:1px solid var(--line);padding:44px 0 60px}
   .foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
@@ -242,32 +252,32 @@
 
   <section class="posts">
     <div class="wrap">
-      <a class="post" href="/blog/why-cache-hits-fail/">
+      <article class="post">
         <div class="p-top">
           <span>post · dec 2026 · 12 min</span>
           <span class="arrow">read →</span>
         </div>
-        <h2>Why Cache Hits Fail: Tracing Prefix Reuse in Two Inference Engines</h2>
+        <h2><a href="/blog/why-cache-hits-fail/">Why Cache Hits Fail: Tracing Prefix Reuse in Two Inference Engines</a></h2>
         <p class="dek">The same one-word edit, sent to the same two engines on my desk, came back with four different token counts. Most of the settings that decided them are not on the API I called.</p>
         <div class="stack"><span>prefix reuse</span><span>llama.cpp</span><span>vLLM</span><span>cache settings</span></div>
         <div class="p-foot">
-          <span>code &amp; ledger <span class="lnk">GitHub</span></span>
+          <span>code &amp; ledger <a class="lnk" href="https://github.com/hossainpazooki/prefix-mortality" target="_blank" rel="noopener" aria-label="GitHub: the prefix-mortality repository (opens in a new tab)">GitHub</a></span>
           <span>figures · tables inside</span>
         </div>
-      </a>
-      <a class="post" href="/blog/when-you-cant-measure-what-matters/">
+      </article>
+      <article class="post">
         <div class="p-top">
           <span>essay · jul 2026 · 12 min</span>
           <span class="arrow">read →</span>
         </div>
-        <h2>When You Can't Measure What Matters: Machine Learning Under Selective Feedback</h2>
+        <h2><a href="/blog/when-you-cant-measure-what-matters/">When You Can't Measure What Matters: Machine Learning Under Selective Feedback</a></h2>
         <p class="dek">Lending data only labels the loans a past policy approved — so the declined cohort, exactly where a new PD model must be right, is the one it can't be graded on. Plant the truth in a synthetic causal world, hide it the way approval policies do, escalate selection severity until correction fails, and report the <b>operating frontier</b> as a distribution, not a point.</p>
         <div class="stack"><span>selective labels</span><span>causal attribution</span><span>declined-cohort calibration</span><span>operating frontier</span></div>
         <div class="p-foot">
-          <span>code &amp; data <span class="lnk">GitHub</span></span>
+          <span>code &amp; data <a class="lnk" href="https://github.com/hossainpazooki/closed-loop-default-detection" target="_blank" rel="noopener" aria-label="GitHub: the closed-loop-default-detection repository (opens in a new tab)">GitHub</a></span>
           <span>figures · tables · citations inside</span>
         </div>
-      </a>
+      </article>
     </div>
   </section>
 
