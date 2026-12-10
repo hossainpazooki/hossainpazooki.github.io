@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <title>When You Can't Measure What Matters — Machine Learning Under Selective Feedback</title>
-<meta name="description" content="The expanded, visual companion to the essay: lending data only labels the loans a past policy approved, so a PD model can't be graded exactly where it must be right. Plant the truth in a synthetic causal world, hide it the way approval policies do, escalate selection severity until correction fails — and report the operating frontier as a distribution, not a point." />
+<meta name="description" content="A lender observes repayment only on loans its policy approved. This expanded visual companion asks how to grade a new model on the applicants the lender declined. It follows a synthetic experiment that plants outcomes for every applicant, hides them through the approval decision, and measures how far calibration holds as selection grows stronger. The frontier varies across draws." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet" />
@@ -563,15 +563,15 @@
     <summary class="toc-label">Contents</summary>
     <ol>
       <li><a href="#s1" data-spy="s1"><span class="n">1</span>The selective-labels problem</a></li>
-      <li><a href="#s2" data-spy="s2"><span class="n">2</span>The harness: plant the truth, hide it honestly</a></li>
+      <li><a href="#s2" data-spy="s2"><span class="n">2</span>How to test a model when outcomes are hidden</a></li>
       <li><a href="#s2-worlds" class="sub" data-spy="s2-worlds">Two synthetic worlds, eight levers</a></li>
-      <li><a href="#s2-round" class="sub" data-spy="s2-round">One round, as it actually ran</a></li>
+      <li><a href="#s2-round" class="sub" data-spy="s2-round">One round in the causal world</a></li>
       <li><a href="#s3" data-spy="s3"><span class="n">3</span>Results</a></li>
-      <li><a href="#s3-frontier" class="sub" data-spy="s3-frontier">Correction holds to 0.4 — and breaks at 0.6</a></li>
-      <li><a href="#s3-dist" class="sub" data-spy="s3-dist">The frontier is a distribution, not a point</a></li>
-      <li><a href="#s3-wall" class="sub" data-spy="s3-wall">Both deliverables break at the same wall</a></li>
-      <li><a href="#s3-emp" class="sub" data-spy="s3-emp">Two EMPs disagree — that's the finding</a></li>
-      <li><a href="#s4" data-spy="s4"><span class="n">4</span>What this claims — and refuses to</a></li>
+      <li><a href="#s3-frontier" class="sub" data-spy="s3-frontier">Correction holds through 0.4 and fails at 0.6</a></li>
+      <li><a href="#s3-dist" class="sub" data-spy="s3-dist">How the frontier varies across draws</a></li>
+      <li><a href="#s3-wall" class="sub" data-spy="s3-wall">Where calibration and the counterfactual advantage break down</a></li>
+      <li><a href="#s3-emp" class="sub" data-spy="s3-emp">Why two profit estimates disagree</a></li>
+      <li><a href="#s4" data-spy="s4"><span class="n">4</span>What the experiments establish</a></li>
       <li><a href="#code-data" data-spy="code-data"><span class="n">§</span>Code &amp; Data</a></li>
       <li><a href="#citation" data-spy="citation"><span class="n">§</span>Citation</a></li>
       <li><a href="#references" data-spy="references"><span class="n">§</span>References</a></li>
@@ -588,7 +588,7 @@
 
     <div class="tldr">
       <span class="tag">TL;DR</span>
-      <p>Lending data only labels the loans a past policy <b>approved</b> — so the declined cohort, exactly where a new PD model must be right, is the one it can't be graded on. The harness closes the loop: <b>plant the truth</b> in a synthetic causal world, <b>hide it</b> the way real approval policies do, <b>escalate selection severity until correction fails</b>, and report the operating frontier as a distribution, not a point. The finding staked highest: the counterfactual advantage and the calibration correction break at the <b>same wall</b> — selection through a confounder no feature set contained. <a class="pillbtn" href="#code-data">Code &amp; Data →</a></p>
+      <p>Lending data only labels the loans a past policy <b>approved</b> — so the declined cohort, exactly where a new PD model must be right, is the one it can't be graded on. The harness closes the loop: <b>plant the truth</b> in a synthetic causal world, <b>hide it</b> the way real approval policies do, <b>escalate selection severity until correction fails</b>, and report the operating frontier as a distribution, not a point. Across the original and spaced sweeps, the last selection severity at which correction met the calibration target on declines was <b>0.2–0.4, depending on the draw</b>. The <b>counterfactual advantage</b> became negligible at full severity. The essay withdrew its claim that one hidden cause explained both failures. <a class="pillbtn" href="#code-data">Code &amp; Data →</a></p>
     </div>
 
     <div class="byline">
@@ -598,21 +598,21 @@
       <span>12 min read</span>
     </div>
 
-    <p class="companion-note">This page is the expanded, visual companion to the published essay — same argument, every number traceable to committed evidence in the <a href="https://github.com/hossainpazooki/closed-loop-default-detection" target="_blank" rel="noopener">code &amp; data</a>. The blog is its own surface, styled apart from the rest of the site's appearance; its figures only restyle what the project's committed docs and artifacts already contain — recreated for readability, never invented here. Dated post-publication updates are recorded rather than retro-edited — the largest: the harness later tested the essay's central attribution by direct intervention and withdrew it, a replication pre-registered by digest and run on fresh seeds then showed that at full confounder strength the wall does move, and a second digest-registered experiment removed overlap by hand and reproduced the wall at strength 0; the boundary measurements stand, and <a href="#s4">the closing section</a> carries the ledger.</p>
+    <p class="companion-note">This is the expanded visual companion to the published essay. It follows the same argument and traces the numbers to the committed <a href="https://github.com/hossainpazooki/closed-loop-default-detection" target="_blank" rel="noopener">code &amp; data</a>. The blog has its own design. Its figures redraw the project's documented results so they are easier to read. Dated updates preserve what the page said before each new test. After a direct intervention, the essay withdrew its causal explanation. A replication, registered by digest and run on fresh seeds, found that a full-strength confounder moves the frontier. A second digest-registered experiment reproduced the wall at strength 0 by removing overlap. The boundary measurements stand. <a href="#s4">The closing section</a> records the verdicts.</p>
 
     <!-- SECTION 1 -->
     <section class="sec" id="s1">
       <div class="sec-eyebrow">Section 1</div>
       <h2>The selective-labels problem</h2>
 
-      <p class="body">A probability-of-default model is graded on the loans a past policy <b>approved</b> — yet deployed on <b>everyone</b>. For every applicant the old policy declined, no repayment outcome ever forms: not delayed, not expensive, <b>structurally absent</b>. This is the selective-labels problem<sup class="cite"><a href="#references">[1]</a></sup>, and it puts the one cohort where a new model most needs to be right — the applicants the old policy turned away — exactly where no ground truth exists.</p>
+      <p class="body">A probability-of-default model gets a grade on loans the old policy <b>approved</b>. A lender uses it to score <b>everyone</b>. When the lender declines an applicant, it never issues the loan whose repayment it wants to observe. That outcome is <b>structurally absent</b>. This is the selective-labels problem<sup class="cite"><a href="#references">[1]</a></sup>. It matters most where a new model proposes to lend to people the old policy turned away. That is precisely where there is no ground truth against which to check its predictions.</p>
 
       <div class="fig reveal" id="fig1">
-        <div class="cap"><span class="fno">Figure 1</span>Where the labels end and the deployment doesn't</div>
+        <div class="cap"><span class="fno">Figure 1</span>Which applicants have repayment labels?</div>
         <div class="legend">
-          <span class="chip"><span class="b okc" aria-hidden="true">L</span>labels form — repayment observed</span>
-          <span class="chip"><span class="b badc" aria-hidden="true">∅</span>no label ever forms</span>
-          <span class="chip"><span class="b neutral" aria-hidden="true">→</span>the new model prices both</span>
+          <span class="chip"><span class="b okc" aria-hidden="true">L</span>repayment can be observed</span>
+          <span class="chip"><span class="b badc" aria-hidden="true">∅</span>no repayment label forms</span>
+          <span class="chip"><span class="b neutral" aria-hidden="true">→</span>the new model prices both groups</span>
         </div>
         <div class="fig-body">
           <svg viewBox="0 0 640 230" role="img" aria-label="Flow diagram. Applicants flow into the incumbent approval policy. The approved branch produces repayment labels. The declined branch produces no labels ever. A new PD model is deployed across both branches — including the unlabeled one.">
@@ -653,43 +653,43 @@
             </defs>
           </svg>
         </div>
-        <div class="fig-foot">the harness's generators reproduce exactly this censoring: truth is planted for every row, then hidden through the approval mechanism — see <a href="#code-data">code &amp; data</a>.</div>
+        <div class="fig-foot">The generators reproduce this selection. They plant an outcome for every row, then use the approval decision to hide the outcomes on declines. See the <a href="#code-data">code &amp; data</a>.</div>
       </div>
 
-      <p class="body">The standard escapes each concede the problem they set out to solve:</p>
+      <p class="body">Three common ways to evaluate the challenger run into the same missing outcome.</p>
 
       <div class="cards3 reveal">
         <div class="card">
           <div class="ic badc">1</div>
-          <h4>Grade on the approved</h4>
-          <p>Measures the model where the incumbent already said yes — a <b>selection-biased</b> sample that systematically excludes the riskiest region of the score.</p>
+          <h4>Grade the booked loans</h4>
+          <p>Every loan in the test set has already passed the incumbent's screen. That <b>selection-biased</b> sample systematically leaves out the riskiest part of the score range.</p>
         </div>
         <div class="card">
           <div class="ic badc">2</div>
           <h4>Reject inference</h4>
-          <p>Imputes the missing labels from the approved region<sup class="cite"><a href="#references">[2]</a></sup> — assuming the very extrapolation the evaluation was supposed to test.</p>
+          <p>Estimate the missing labels from borrowers who received loans<sup class="cite"><a href="#references">[2]</a></sup>. The grade then depends on the very extrapolation the evaluation was meant to test.</p>
         </div>
         <div class="card">
           <div class="ic badc">3</div>
           <h4>Wait for outcomes</h4>
-          <p>Time doesn't help: an applicant who was never issued a loan can never default on it. The label isn't late — it's <b>undefined</b>.</p>
+          <p>Time cannot supply the missing label. An applicant who never received the loan can never default on it. The outcome is <b>undefined</b>.</p>
         </div>
       </div>
 
-      <p class="body">Put a desk under the abstraction. A small-business lender funds 60-day daily-ACH loans — 3% origination fee, 5.75% of principal in term interest — approving about <b>60%</b> of applicants under an incumbent policy, over a labeled pool that ran near a <b>17%</b> default rate; these are the economics the harness's worlds mirror. A challenger PD model arrives, and the validation deck grades it the only place a grade exists: the booked loans. It wins there. But every row of that deck is a loan the incumbent already chose to fund — and the challenger's business case is the opposite region, the applicants the incumbent declined that the challenger would approve.</p>
+      <p class="body">Consider the small-business loans the harness mirrors. Each is a 60-day loan with daily ACH payments, a 3% origination fee and term interest of 5.75% of principal. The incumbent approves about <b>60%</b> of applicants. Its labeled pool had a default rate near <b>17%</b>. A challenger arrives with a better score on booked loans. Every loan in that validation deck is there because the incumbent agreed to fund it. The challenger's business case turns on a different group of applicants. It would lend to people the incumbent turned away. How well does its score travel to that group?</p>
 
-      <p class="body">Cross the two policies and the deck's coverage becomes visible. Where both would fund, labels exist and the deck grades. Where the incumbent funded and the challenger declines, the avoided risk is measurable too. Where both decline, nothing changes and no claim is needed. That leaves one cell — the incumbent declined, the challenger would fund, and money moves — and it is exactly the cell in which <b>no label has ever formed</b>. That is the precise sense in which the model is <b>deployed on everyone and graded on the approved</b>: the gap is not missing data waiting on better collection, it is the structure of the decision itself, which is why each escape above circles back to an assumption about the very region under test. The harness's answer is not to close the gap in real data; it is to build a world in which the gap can be <i>manufactured at a chosen severity</i> — with the truth on the far side of it still in the harness's hand.</p>
+      <p class="body">Compare the decisions the policies would make for the same applicant. If both would lend, the booked loans supply a grade. If the incumbent lent and the challenger would decline, the lender can measure the risk it would have avoided. If both decline, the decision stays the same. In the remaining case the challenger would put money at risk and <b>no label has ever formed</b>. This is what it means to be <b>deployed on everyone and graded on the approved</b>. The original decision determines which outcomes can exist. Collecting the same records more carefully still leaves a lender making assumptions about precisely the applicants it wants to evaluate. In a synthetic world, the harness can <i>choose how severely the policy hides outcomes</i> and still use the underlying truth to grade the model.</p>
     </section>
 
     <!-- SECTION 2 -->
     <section class="sec" id="s2">
       <div class="sec-eyebrow">Section 2</div>
-      <h2>The harness: plant the truth, hide it honestly</h2>
+      <h2>How to test a model when outcomes are hidden</h2>
 
-      <p class="body">If no real dataset can contain the declined cohort's labels, then <b>build a world where you planted them</b>. The harness generates synthetic lending cohorts with the true default outcome planted for <i>every</i> row, hides labels through the same mechanism a real approval policy would, and grades every correction technique against the truth it planted — not against a proxy. The loop then <b>escalates selection severity</b> round by round until the correction fails, and reports the last severity at which declined-cohort calibration still held: the <b>operating frontier</b>.</p>
+      <p class="body">To evaluate predictions on loans the lender never made, <b>start with a world in which their outcomes are known</b>. The harness generates lending cohorts and plants the true default outcome for <i>every</i> applicant. An approval policy hides the declined applicants' outcomes as it would in real lending. The harness can now compare each correction directly with the outcomes it hid. It <b>increases selection severity</b> each round until correction fails. The last severity at which the predictions for declined applicants still meet the calibration target is the <b>operating frontier</b>.</p>
 
       <div class="fig reveal" id="fig2">
-        <div class="cap"><span class="fno">Figure 2</span>The closed loop — escalated until correction fails</div>
+        <div class="cap"><span class="fno">Figure 2</span>How the loop finds the first failure</div>
         <div class="legend">
           <span class="chip"><span class="b gold" aria-hidden="true">G</span>generate</span>
           <span class="chip"><span class="b gold" aria-hidden="true">M</span>measure</span>
@@ -737,32 +737,32 @@
             </defs>
           </svg>
         </div>
-        <div class="fig-foot">the loop's control metric is declined-cohort expected calibration error<sup class="cite"><a href="#references">[7]</a></sup> with target ≤ 0.10; everything else is reporting.</div>
+        <div class="fig-foot">Expected calibration error on the declined cohort<sup class="cite"><a href="#references">[7]</a></sup> controls the loop. The target is ≤ 0.10. The other metrics describe the run.</div>
       </div>
 
-      <p class="body">Three commitments separate this from a simulation that flatters its subject:</p>
+      <p class="body">Three design choices determine what the loop can test.</p>
 
       <div class="cards3 reveal">
         <div class="card">
           <div class="ic">1</div>
           <h4>Planted truth</h4>
-          <p>Every corrector is graded against outcomes the world <b>actually contains</b> — never against imputed labels or a held-out slice of the same biased sample.</p>
+          <p>The harness grades every corrector on outcomes the world <b>actually contains</b>. Imputing labels or holding out more observations from the approved sample would give it a different test.</p>
         </div>
         <div class="card">
           <div class="ic">2</div>
-          <h4>Honest hiding</h4>
-          <p>Labels are censored through the <b>same mechanism</b> a real policy uses — including, at high severity, selection through a variable the feature set doesn't contain.</p>
+          <h4>Selection by policy</h4>
+          <p>The approval rule hides labels through the <b>same mechanism</b> a lender uses. At high severity, selection depends on a variable missing from the model's features.</p>
         </div>
         <div class="card">
           <div class="ic">3</div>
           <h4>Escalation to failure</h4>
-          <p>The loop's deliverable is the <b>severity at which correction fails</b> — a measured limit, not a score. What breaks, and where, is the result.</p>
+          <p>The loop keeps increasing severity to measure <b>where correction first fails</b>. Its result identifies the correction's limit in the world under test.</p>
         </div>
       </div>
 
       <h3 id="s3-worlds-anchor"><span id="s2-worlds"></span>Two synthetic worlds, eight levers</h3>
 
-      <p class="body">Cohorts come from two generators: a <b>flat synthetic world</b> (independent features) and a fitted, layered <b>structural causal model</b><sup class="cite"><a href="#references">[6]</a></sup> whose marginals are checked against real data by a fidelity gate — labeled <i>marginal</i> fidelity precisely so it never reads as joint or causal fidelity. Against them, eight correction levers: naive conditioning, inverse-propensity weighting<sup class="cite"><a href="#references">[5]</a></sup>, disjoint retraining, bought-label exploration, and the four classic reject-inference correctors — reclassification, augmentation, fuzzy augmentation, parcelling<sup class="cite"><a href="#references">[2]</a></sup>. A counterfactual validator runs g-computation<sup class="cite"><a href="#references">[4]</a></sup> against naive conditioning over the same planted worlds.</p>
+      <p class="body">Two generators supply the cohorts. The <b>flat synthetic world</b> has independent features. A fitted, layered <b>structural causal model</b> (SCM)<sup class="cite"><a href="#references">[6]</a></sup> undergoes a fidelity check against real data. That check establishes <i>marginal</i> fidelity only. It tests individual distributions and leaves joint and causal fidelity open. The harness compares eight levers in these worlds. They are naive conditioning, inverse-propensity weighting (IPW)<sup class="cite"><a href="#references">[5]</a></sup>, disjoint retraining, exploration that buys labels, and four classic reject-inference methods. Those four are reclassification, augmentation, fuzzy augmentation and parcelling<sup class="cite"><a href="#references">[2]</a></sup>. A separate counterfactual validator compares g-computation<sup class="cite"><a href="#references">[4]</a></sup> with naive conditioning in the same worlds.</p>
 
       <div class="install reveal">
         <div class="install-bar"><span>install &amp; 60-second tour</span><span>pypi · MIT · Python ≥ 3.10</span></div>
@@ -772,13 +772,13 @@
 <span class="c">&gt;&gt;&gt;</span> result.frontier_severity  <span class="c"># the last severity where declined-cohort calibration holds</span></div>
       </div>
 
-      <h3 id="s2-round">One round, as it actually ran</h3>
+      <h3 id="s2-round">One round in the causal world</h3>
 
-      <p class="body">Here is one round from the committed run — the SCM world, seed 42, severity 0.4, every number from <code>artifacts/loop_frontier_scm.csv</code>. <b>Generate:</b> 4,000 applicants, true default planted for every row — 17.5% of this cohort will default, and the harness knows which rows. The approval policy funds the lowest-risk 60% by a selection score; severity is how tightly that score tracks true latent risk — at 0 approval is random with respect to risk, at 1 it would track latent risk in full, including a component no feature column contains. At 0.4 the censoring is already violent: the 2,400 funded rows carry a planted default rate near <b>8.8%</b>, the 1,600 declined rows <b>30.4%</b>. Every declined label is then hidden — held by the harness, invisible to every model that follows.</p>
+      <p class="body">Follow the SCM round at seed 42 and severity 0.4 in <code>artifacts/loop_frontier_scm.csv</code>. <b>Generate.</b> The cohort has 4,000 applicants. The harness knows which will default because it planted their outcomes. The default rate across the cohort is 17.5%. The policy funds the lowest-risk 60% by its selection score. Severity determines how closely that score follows latent risk. At 0, approval is random with respect to risk. At 1, the score would track the full latent risk, including a component absent from every feature column. At 0.4 the 2,400 funded rows have a planted default rate near <b>8.8%</b>. Among the 1,600 declined rows it is <b>30.4%</b>. The harness keeps those declined outcomes for grading and hides them from every model.</p>
 
-      <p class="body"><b>Measure:</b> the PD model trains on the 2,400 funded rows alone, then scores the 1,600 declined rows against the truth it never saw. It prices that pool at a mean PD of 21.3% where the planted rate is 30.4% — an underestimate no production system could see — and its declined-cohort ECE lands at <b>0.112</b>, over the 0.10 target. <b>Improve:</b> the IPW lever fits a propensity model and upweights the funded rows that most resemble declines; declined-cohort ECE falls to <b>0.097</b>, under target, and the round passes on the strength of that one lever. The disjoint-retrain lever, handed a fresh cohort with the same censoring, lands at 0.114 and fails the same bar — while clearing it comfortably in the flat world (0.092). A lever earns its keep per world and per severity, never in general.</p>
+      <p class="body"><b>Measure.</b> The PD model trains on the 2,400 funded rows alone. It scores the 1,600 declined applicants, and the harness checks those scores against the hidden outcomes. The model gives them a mean PD of 21.3%. The planted rate is 30.4%, an underestimate the lender could never see from its own repayment records. Declined-cohort ECE is <b>0.112</b>, above the 0.10 target. <b>Improve.</b> IPW fits a propensity model and gives more weight to funded rows that resemble declines. ECE falls to <b>0.097</b>. That one lever lets the round pass. Retraining on a fresh cohort with the same censoring gives 0.114 and misses the target. The same lever passes in the flat world (0.092). Its value depends on the world and the severity.</p>
 
-      <p class="body"><b>Regenerate:</b> severity rises to 0.6, and the lever that just earned its keep collapses — IPW declined-ECE <b>0.244</b> — while the observable alarm fires without touching a single declined label: the propensity model's effective-sample-size ratio drops 0.92 → 0.80 and the share of weights pinned at the clip floor jumps 0.13% → 7.5%. The loop stops; the frontier is 0.4, exactly the boundary Figure 3 draws. One lever can push past it: exploration — deliberately funding 157 applicants the policy would have declined, 56 of whom default, at a net cost of <b>$439,578</b> — buys declined-cohort ECE 0.092 at severity 0.6. Identification can be bought instead of assumed; ≈$2,800 a label is what it costs in this world.</p>
+      <p class="body"><b>Regenerate.</b> At severity 0.6 the IPW declined-cohort ECE rises to <b>0.244</b>. An alarm fires using information the lender could observe without a single declined label. The effective-sample-size ratio falls (0.92 → 0.80), and the share of declined applicants whose approval propensity is at or below the clipping floor rises (0.13% → 7.5%). The loop stops. Its last passing severity was 0.4, the frontier in Figure 3. Exploration can buy enough labels to go further. It deliberately funds 157 applicants the policy would have declined. Of those, 56 default. The net cost is <b>$439,578</b>, and declined-cohort ECE reaches 0.092 at severity 0.6. In this world the price of observing the outcome directly is ≈$2,800 a label.</p>
     </section>
 
     <!-- SECTION 3 -->
@@ -786,12 +786,12 @@
       <div class="sec-eyebrow">Section 3</div>
       <h2>Results</h2>
 
-      <h3 id="s3-frontier">Correction holds to 0.4 — and breaks at 0.6</h3>
+      <h3 id="s3-frontier">Correction holds through 0.4 and fails at 0.6</h3>
 
-      <p class="body">At seed 42, both worlds land the operating frontier at severity <b>0.4</b>: IPW-corrected declined-cohort ECE stays within the 0.10 target through 0.4 and fails at 0.6. The naive model — trained on approved rows, no correction — leaves the target zone a full severity step earlier. The frontier, not a headline accuracy, is the deliverable.</p>
+      <p class="body">On seed 42 the last passing severity is <b>0.4</b> in both worlds. After IPW correction, ECE on declined applicants stays within the 0.10 target through 0.4 and exceeds it at 0.6. The naive model trains on approved loans with no correction and misses the target a full severity step earlier. The frontier tells a lender how far the correction held on this draw.</p>
 
       <div class="fig reveal" id="fig3">
-        <div class="cap"><span class="fno">Figure 3</span>Declined-cohort ECE vs. selection severity — the operating frontier</div>
+        <div class="cap"><span class="fno">Figure 3</span>Finding the frontier from declined-cohort ECE as selection severity rises</div>
         <div class="legend">
           <span class="chip"><span class="b gold" aria-hidden="true">F</span>IPW-corrected · flat world</span>
           <span class="chip"><span class="b blue" aria-hidden="true">S</span>IPW-corrected · SCM world</span>
@@ -849,12 +849,12 @@
             <text x="426" y="188" class="svg-t2" fill="var(--ch-blue)">0.097 ✓</text>
           </svg>
         </div>
-        <div class="fig-foot">data: <code>artifacts/loop_frontier*.csv</code>, seed 42, committed in the repo — the table below is the same numbers.</div>
+        <div class="fig-foot">The curves and the table below use the same seed 42 results from the committed <code>artifacts/loop_frontier*.csv</code> files.</div>
       </div>
 
       <div class="dtable-wrap reveal">
         <table class="dtable">
-          <caption>declined-cohort ECE vs severity — seed 42 · target ≤ 0.10</caption>
+          <caption>Declined-cohort ECE by severity on seed 42 (target ≤ 0.10)</caption>
           <thead><tr><th>selection severity</th><th>0.0</th><th>0.2</th><th>0.4</th><th>0.6</th></tr></thead>
           <tbody>
             <tr><td>naive (flat world)</td><td>0.021</td><td>0.045</td><td>0.108</td><td>0.161</td></tr>
@@ -864,13 +864,13 @@
         </table>
       </div>
 
-      <h3 id="s3-dist">The frontier is a distribution, not a point</h3>
+      <h3 id="s3-dist">How the frontier varies across draws</h3>
 
-      <p class="body">A single seed is an anecdote. Across the full <b>25-seed sweep</b>, the published single-seed frontier (0.4, seed 42) sits at the <i>optimistic</i> end: in the SCM world the median frontier is <b>0.2</b>, with only 11 of 25 seeds reaching 0.4; the flat world's median holds at 0.4 (15/25). The honest boundary is <b>0.2–0.4 depending on the draw</b> — the prior headline was a valid instance, not a center.</p>
+      <p class="body">The original <b>25-seed sweep</b> puts the published result (0.4, seed 42) at the <i>optimistic</i> end of the observed range. The SCM world's median frontier was <b>0.2</b>. Only 11 of 25 seeds reached 0.4. The flat world's median was 0.4 (15/25). On these draws the defensible range is <b>0.2–0.4 depending on the draw</b>. The published case is a valid observation at the upper end. It did not locate the center of the original SCM sweep.</p>
 
       <div class="dtable-wrap reveal">
         <table class="dtable">
-          <caption>frontier distribution — artifacts/frontier_sweep.csv · 25 seeds</caption>
+          <caption>Frontier distribution across 25 seeds (artifacts/frontier_sweep.csv)</caption>
           <thead><tr><th>world</th><th>min</th><th>median</th><th>max</th><th>seeds at 0.4</th><th>seeds at 0.2</th></tr></thead>
           <tbody>
             <tr><td>flat</td><td>0.2</td><td class="hi">0.4</td><td>0.4</td><td>15/25</td><td>10/25</td></tr>
@@ -879,11 +879,11 @@
         </table>
       </div>
 
-      <p class="body"><i>Post-publication (2026-07-29): both sweeps were re-run on fully seed-disjoint "spaced" draws — and the overlapping set's SCM median of 0.2 does <b>not</b> replicate. On the independent draw both worlds center at 0.4; what survives is the range, 0.2–0.4 depending on the draw:</i></p>
+      <p class="body"><i>Post-publication (2026-07-29). Both sweeps were repeated on spaced seeds. With seed-disjoint draws, the original loop sweep's SCM median of 0.2 did <b>not</b> replicate. Both worlds had a median of 0.4 on the independent draw. The range held at 0.2–0.4 depending on the draw.</i></p>
 
       <div class="dtable-wrap reveal">
         <table class="dtable">
-          <caption>frontier distribution, replicated — artifacts/frontier_sweep_spaced.csv · 25 seed-disjoint seeds · post-publication 2026-07-29</caption>
+          <caption>Replicated frontier distribution on 25 seed-disjoint seeds (artifacts/frontier_sweep_spaced.csv, post-publication 2026-07-29)</caption>
           <thead><tr><th>world</th><th>min</th><th>median</th><th>max</th><th>seeds at 0.4</th><th>seeds at 0.2</th></tr></thead>
           <tbody>
             <tr><td>flat</td><td>0.2</td><td class="hi">0.4</td><td>0.4</td><td>18/25</td><td>7/25</td></tr>
@@ -892,16 +892,17 @@
         </table>
       </div>
 
-      <h3 id="s3-wall">Both deliverables break at the same wall</h3>
+      <h3 id="s3-wall">Where calibration and the counterfactual advantage break down</h3>
 
-      <p class="body">The counterfactual deliverable tells the same story from the other side. Inside the frontier, g-computation<sup class="cite"><a href="#references">[4]</a></sup> earns its keep: <b>−13.5% counterfactual MAE</b> against naive conditioning, positive on 24 of 25 seeds (Wilcoxon p = 1.5e-7; on an independent spaced seed set: 22/25, p = 1.6e-6). At full severity the advantage collapses to a negligible +0.0017 — because the highest severity selects through an <b>unobserved confounder</b>, which defeats backdoor adjustment<sup class="cite"><a href="#references">[6]</a></sup> and IPW<sup class="cite"><a href="#references">[5]</a></sup> alike. One cause explains both failures: the calibration correction and the counterfactual advantage break at the <b>same wall</b> — selection through a variable no feature set contained. That is the essay's central claim, and it is a <i>measured</i> limit, not an argued one. <i>Post-publication (August 2026): v4 made this attribution an intervention — the confounder's strength became an explicit axis — and the pre-registered test withdrew it: the wall stands with the confounder switched off. The boundary survives; the one-cause sentence did not. Post-publication (September 2026): a replication pre-registered by digest and run on 25 fresh seeds confirmed that at full strength the confounder <b>does</b> move the wall, in both worlds. A second experiment, pre-registered by digest and run in November 2026 with the confounder off, then removed overlap by hand and reproduced the wall: at strength 0 the wall is an overlap wall, stated as measured, with both frontier confirmations on their floors. <a href="#s4" style="color:var(--gold)">The closing section</a> carries the ledger.</i></p>
+      <p class="body">The counterfactual test compares g-computation<sup class="cite"><a href="#references">[4]</a></sup> with naive conditioning. Inside the frontier the change was <b>−13.5% in mean absolute error (MAE)</b> for strong propagation. The advantage was positive on 24 of 25 seeds (Wilcoxon p = 1.5e-7) and on 22/25 independent spaced seeds (p = 1.6e-6). At full severity the mean advantage fell to a negligible +0.0017. The published essay attributed the collapse to selection through an <b>unobserved confounder</b> that neither backdoor adjustment<sup class="cite"><a href="#references">[6]</a></sup> nor IPW<sup class="cite"><a href="#references">[5]</a></sup> could correct. It treated this as the <b>cause of both failures</b>. The <i>measured</i> limits stand. The essay withdrew that explanation after a direct test.</p>
+      <p class="body"><i>Post-publication (August 2026). The v4 test varied confounder strength under a specification registered by dated commit. The calibration failure persisted with the confounder off. Post-publication (September 2026). On 25 fresh seeds, a replication registered by digest confirmed that at full strength the confounder <b>does</b> move the frontier in both worlds. In November 2026 a second experiment registered by digest removed overlap with the confounder off. It reproduced the failure. At strength 0 the wall is an overlap wall, stated as measured, with both frontier results confirmed on their floors. <a href="#s4" style="color:var(--gold)">The closing section</a> gives the evidence for each verdict.</i></p>
 
-      <h3 id="s3-emp">Two EMPs disagree — that's the finding</h3>
+      <h3 id="s3-emp">Why two profit estimates disagree</h3>
 
-      <p class="body">Calibration says <i>whether</i> the model is wrong on the declines; the expected-maximum-profit layer<sup class="cite"><a href="#references">[3]</a></sup> asks what being wrong <i>costs</i>. Two variants are computed from the same in-process scores: the literature's closed form over the ROC convex hull with its published convenience prior, and a harness-derived variant priced by the world's own loan economics and planted default timing. They disagree — and the disagreement is the result. The standard prior assumes <code>ROI = 0.2644</code> where this 60-day loan structure actually returns <code>0.0875</code> (a 3.0× overstatement), and places 55% of defaults at full recovery where the harness plants ~1%. Priced honestly, profit on the declined pool <b>collapses toward zero</b> as severity rises; priced by the convenience prior, it appears to <b>grow</b>. Same model, same scores, opposite conclusion.</p>
+      <p class="body">Calibration tells us <i>how well</i> predicted default rates match the planted outcomes on declines. Expected maximum profit (EMP)<sup class="cite"><a href="#references">[3]</a></sup> asks what the error <i>costs</i>. Two calculations start from the same in-process model scores. The published method uses a closed form over the ROC convex hull with a standard prior. The harness uses its own loan economics and planted default timing. The standard prior sets <code>ROI = 0.2644</code>. The return on these 60-day loans is <code>0.0875</code>, so the prior overstates it by a factor of 3.0×. It also assigns 55% of defaults to full recovery, where the harness plants ~1%. In the SCM comparison, estimated profit on the declined pool under the harness economics <b>falls toward zero</b> as severity rises. With the published prior it appears to <b>grow</b>. The model and the scores are the same in both calculations.</p>
 
       <div class="fig reveal" id="fig4">
-        <div class="cap"><span class="fno">Figure 4</span>Two EMP variants, same scores, opposite trend — SCM world, declined pool</div>
+        <div class="cap"><span class="fno">Figure 4</span>Opposite profit trends on the same scores for declined applicants in the SCM world</div>
         <div class="legend">
           <span class="chip"><span class="b gold" aria-hidden="true">L</span>empc — literature prior (naive lever)</span>
           <span class="chip"><span class="b blue" aria-hidden="true">H</span>emp_h — harness economics (naive lever)</span>
@@ -938,12 +939,12 @@
             <text x="588" y="258" text-anchor="end" class="svg-t2" fill="var(--ch-blue)">harness economics — collapses ↓ 0.0024</text>
           </svg>
         </div>
-        <div class="fig-foot">data: EMP columns of the committed frontier CSVs · naive lever · exploration priced at <code>$2,800/label</code> (157 bought labels, $439,578) — see the <a href="https://github.com/hossainpazooki/closed-loop-default-detection/blob/master/CHANGELOG.md" target="_blank" rel="noopener">v0.2.0 release notes</a> for the reading caveats.</div>
+        <div class="fig-foot">The curves use the naive lever's EMP columns from the committed frontier CSVs. Exploration cost about <code>$2,800/label</code> (157 bought labels, $439,578). The <a href="https://github.com/hossainpazooki/closed-loop-default-detection/blob/master/CHANGELOG.md" target="_blank" rel="noopener">v0.2.0 release notes</a> explain the limits of these estimates.</div>
       </div>
 
       <div class="dtable-wrap reveal">
         <table class="dtable">
-          <caption>the two EMP variants diverge — SCM world · declined subpopulation · seed 42</caption>
+          <caption>The two EMP estimates for declined applicants in the SCM world on seed 42</caption>
           <thead><tr><th>selection severity</th><th>0.0</th><th>0.2</th><th>0.4</th><th>0.6</th></tr></thead>
           <tbody>
             <tr><td>literature empc (naive)</td><td>0.0217</td><td>0.0331</td><td>0.0416</td><td class="fail">0.0420 ↑</td></tr>
@@ -956,17 +957,19 @@
     <!-- SECTION 4 -->
     <section class="sec" id="s4">
       <div class="sec-eyebrow">Section 4</div>
-      <h2>What this claims — and refuses to</h2>
+      <h2>What the experiments establish</h2>
 
-      <p class="body">The harness is a synthetic <b>validation harness</b>, not a production pipeline: retraining and feedback are seeded simulations inside the loop; it never acts on live data or real lending decisions. Its numbers hold inside their stated boundaries, and the boundaries ship with the results: the harness-economics EMP rests on planted-but-unfitted default timing — a <b>verified experiment, not a verified result</b>; ~22.5% of planted defaults land past the 60-day term and are priced at a stated convention; the frontier is a property of <i>this</i> model family in <i>these</i> worlds, reported as a distribution precisely so a lucky seed can't become a headline. Limits are reported, not smoothed over — that is the discipline the harness exists to enforce.</p>
+      <p class="body">These results come from a synthetic <b>validation harness</b>. Retraining and feedback take place in seeded simulations. The harness never handles live applications or makes real lending decisions. The profit estimate under the harness's own loan economics uses default timing that was planted and never fitted to repayment data. That makes it a <b>verified experiment, not a verified result</b>. Of the planted defaults, ~22.5% fall after the 60-day term. The harness uses a stated convention to price them. The frontier belongs to <i>this</i> model family in <i>these</i> worlds. Reporting its distribution keeps a favorable seed in perspective and makes the limits of each result visible.</p>
 
-      <p class="body">What an operating frontier changes is the sentence a PD model ships with. A validation deck closes on a score — AUC on the booked loans, a calibration chart over the same rows — measured precisely where the incumbent already decided, silent precisely where the challenger would decide differently. A frontier closes on a boundary statement: <b>this correction held to severity 0.4, broke at 0.6, and the break announced itself</b>. That last clause is the governable part. Declined-cohort calibration cannot be watched in production — that is the whole problem — but the conditions under which a correction was <i>shown to fail</i> can be: propensity AUC, effective-sample-size ratio, clip-floor share, none of which needs a declined-row label. In the committed runs those diagnostics crossed their calibrated thresholds exactly at the severity where correction failed, in both worlds; in the v0.3.0 feedback runs the declined-ECE alarm fired by generation 1–2 in every unexplored run — severity 0.4: 25 of 25 at generation 1. Governance stops being "trust the score" and becomes <b>state the envelope, and watch the dials that told us when it broke</b> — an envelope that ships with its error bar, 0.2–0.4 depending on the draw, because a seed is a draw, not a fact.</p>
+      <p class="body">What could a lender put in a validation report? AUC on booked loans and a calibration chart on the same rows describe model performance where the incumbent agreed to lend. They say nothing about the loans only the challenger would make. For the illustrated run the report can say <b>the correction held to severity 0.4, failed at 0.6 and triggered an observable warning at failure</b>. In production a lender cannot monitor calibration on its declines. It can monitor the conditions under which correction was <i>shown to fail</i>. Propensity AUC, effective-sample-size ratio and clip-floor share all use information available without declined labels. In the illustrated runs each of the three diagnostics crossed its calibrated threshold at the failing severity and none crossed earlier, in both worlds.</p>
+      <p class="body">The feedback study reported with v0.3.0 used a different alarm, computed from the planted outcomes on declines. In every run without exploration it fired at generation 1–2. At severity 0.4 it fired on 25 of 25 seeds at generation 1. The sweep data behind those results first shipped in v0.4.0. A lender can <b>report the range in which correction held and monitor the observable warning signs</b>. The measured range was 0.2–0.4 depending on the draw.</p>
 
-      <p class="body">The other thing the loop changes is what happens to the claims after publication, because an escalating harness does not stop when the essay does. This page froze its numbers at v0.2.0; the loop kept running — and it is allowed to come back for its author. Five measurement campaigns have landed since, each committed beside the claims it tested. First, v0.3.0 priced the <b>feedback regime</b> — the model's own approvals creating its next training set, three arms over 25 spaced seeds — and the decomposition it exists for came back one-for-three, reported as measured:</p>
+      <p class="body">The published page used the numbers available at v0.2.0. Five measurement campaigns followed, each with committed evidence beside the claims it tested. The first asked what happens to profit when a model's approvals supply its next training set. The v0.3.0 release shipped the scripts and README results table for this <b>feedback experiment</b>. Across three arms and 25 spaced seeds, the decomposition confirmed one of its three predictions. The sweep data first entered the repository on 2026-07-29 and first shipped in v0.4.0.</p>
+      <p class="body">A dated specification commit on 2026-07-14 pre-registered H1–H3 without a digest. Its hypotheses section stayed the same in every commit that held it. The specification was amended twice on 2026-07-19, the day the results were first committed. Rev 2.1 changed the basis for pricing book_profit, the quantity the hypotheses compare, from the funded rows to the full cohort. Rev 2.2 raised the precision of two CSV columns, book_profit and explored_profit. Each amendment records an H4 failure as its reason and says the tolerance stayed the same. Rev 2.1 came after a pilot run, whose gate as committed checks only H4 and computes no H1–H3 statistic. Rev 2.2 came after the first full sweep, and the analysis script computes, writes and prints the H1–H3 results even when the H4 check fails. Neither records whether anyone had seen the H1–H3 results before the amendment.</p>
 
       <div class="dtable-wrap reveal">
         <table class="dtable">
-          <caption>the feedback decomposition — recreated from the README's v0.3.0 table · severity 0.4 · generations 1–11</caption>
+          <caption>Feedback profit decomposition from the v0.3.0 README table (severity 0.4, generations 1–11)</caption>
           <thead><tr><th>hypothesis</th><th>median paired deficit</th><th>sign</th><th>verdict</th></tr></thead>
           <tbody>
             <tr><td>H1 — feedback accumulation costs money (treatment − frozen, ε=0)</td><td class="hi">−0.0028</td><td>24/25</td><td class="pass">confirmed — p_holm 2.3e-06, clears the 0.0018 noise floor</td></tr>
@@ -976,13 +979,15 @@
         </table>
       </div>
 
-      <p class="body">Then the replication attack: both sweeps re-run on fully disjoint "spaced" seeds. The counterfactual advantage <b>survives</b> — +0.0129, positive on 22 of 25 seeds, Wilcoxon p = 1.6e-6 — while the SCM world's median frontier moves 0.2 → 0.4: a seed-overlap caveat the README had carried was real, and removing it moved the center. And last, v4 made the essay's central attribution an intervention: the unobserved confounder's strength became an explicit axis — 300 loop runs and 450 counterfactual evals against four pre-registered, Holm-corrected hypotheses. All four came back <b>not confirmed</b>. The wall stands with the confounder switched off — at strength 0 the flat world's frontier sits at 0.4 on 25 of 25 seeds — and the one-cause reading is <b>withdrawn as measured</b>, not softened.</p>
+      <p class="body">The second campaign repeated both sweeps on fully disjoint spaced draws. The counterfactual advantage <b>replicated</b> at +0.0129, positive on 22 of 25 seeds (Wilcoxon p = 1.6e-6). The SCM median frontier moved up (0.2 → 0.4). The seed-overlap caveat that the README had carried applied to the loop sweep, whose SCM median changed on the independent draw.</p>
+      <p class="body">The v4 campaign tested the essay's explanation by varying the strength of the unobserved confounder. A specification committed on 2026-07-29 pre-registered four Holm-corrected hypotheses without a digest, before the first data commit on 2026-08-18. The hypotheses section stayed the same throughout, including in Rev 1.2. Across 300 loop runs and 450 counterfactual evaluations, all four verdicts were <b>not confirmed</b>. At strength 0 the flat world's frontier was 0.4 on 25 of 25 seeds. The wall persisted with the confounder off, and the one-cause claim was <b>withdrawn as measured</b>.</p>
 
-      <p class="body">And then the surface's own loose end was closed. v4 had <i>observed</i>, after the fact, that the wall moved only at full confounder strength, and had filed that as a future pre-registration rather than a result. On 2026-09-29 it was re-run as a test: the specification's SHA-256 was committed first, then 300 loop runs over the same six strengths on 25 seeds no committed artifact had consumed. The primary outcome, the control lever's declined-cohort calibration error at severity 0.4 from strength 0 to strength 1.0, rose by a median of <b>+0.0515</b> in the flat world on 25 of 25 seeds and by <b>+0.0201</b> in the SCM on 20 of 25, both over their registered floors. The secondary outcome, the frontier, receded by one severity step in both worlds and is reported in the registered words, <b>confirmed on its floor</b>: the median move equals the 0.2 floor by exact equality, and in the SCM 13 seeds receded, 10 tied and 2 advanced, so one fewer would have failed. What the result supports: the confounder does not build the wall, and at full strength it moves it. What it does not support: the overlap explanation of the wall at strength 0, where the registered reading rule neither withdraws nor confirms it, because the observable flag and the failure both rise with severity.</p>
+      <p class="body">In v4 the median frontier moved only at full confounder strength on those seeds. The shift was <i>observed</i> after the fact and set aside for a pre-registered test. On 2026-09-29 the specification's SHA-256 was committed before the first of 300 loop runs across the same six strengths on 25 seeds unused by any committed artifact. The primary outcome was the control lever's calibration error on declines at severity 0.4. From strength 0 to strength 1.0 the median increase was <b>+0.0515</b> in the flat world, with error rising on 25 of 25 seeds. In the SCM it was <b>+0.0201</b>, with error rising on 20 of 25. Both medians cleared their registered floors.</p>
+      <p class="body">The frontier was the secondary outcome. In both worlds it receded by one severity step and was <b>confirmed on its floor</b>. The median paired shift equaled the 0.2 floor exactly. In the SCM, 13 seeds receded, 10 tied and 2 advanced. One fewer recession would have missed the floor. At full strength the confounder shifts a wall that already exists. At strength 0 the registered rule left the overlap explanation open. The observable flag and the failure both became more common as severity rose, so their association could neither confirm that explanation nor withdraw it.</p>
 
       <div class="dtable-wrap reveal">
         <table class="dtable">
-          <caption>the strength-1.0 replication — artifacts/strength_replication_stats.csv · 25 fresh seeds · pre-registered by digest, 2026-09-29</caption>
+          <caption>The strength-1.0 replication on 25 fresh seeds, pre-registered by digest on 2026-09-29 (artifacts/strength_replication_stats.csv)</caption>
           <thead><tr><th>hypothesis</th><th>world</th><th>median</th><th>floor</th><th>seeds moving</th><th>verdict</th></tr></thead>
           <tbody>
             <tr><td>H-R1f — error rise at severity 0.4</td><td>flat</td><td class="hi">+0.0515</td><td>0.0311</td><td>25/25 rose</td><td class="pass">confirmed</td></tr>
@@ -993,11 +998,13 @@
         </table>
       </div>
 
-      <p class="body">The fifth campaign closed the question the fourth had left open. <b>Removing overlap by hand reproduces the wall.</b> v4 had left the wall at strength 0 unexplained and the replication had shown the confounder is not what builds it. The candidate was an overlap wall. A segmented selection policy splits each cohort into five equal-mass segments by one observed feature and funds the top utilization segment at a fraction of the common rate: approval rate unchanged, features and planted defaults byte-identical, nothing hidden, every cell at strength 0. The design's SHA-256 went into <code>PREREGISTRATION.md</code> and the 400-run matrix started four minutes after that commit was public. Primary outcome, the control lever's declined-cohort calibration error at severity 0, depth 1 against depth 0: <b>+0.0213</b> flat on 24/25 seeds, <b>+0.0268</b> SCM on 24/25, both over re-cut floors measured inside the experiment. Secondary outcome, the frontier: receded one step in both worlds, <b>confirmed on its floor</b>, flat 13 receded of 25 with 0 advancing, SCM 15 of 25 with 0 advancing. The placebo knockout on a feature with no risk coefficient held (+0.0008, 14/25). By the registered falsification statement the overlap-wall explanation is <b>stated as measured</b>. One correction after the data were seen, disclosed in the README: the script compared a float median to the 0.2 floor with a raw <code>&gt;=</code>, and the flat median, one grid step stored as 0.6 − 0.4, failed it until the comparison tolerated 10⁻⁹. The fix can only turn a false "not confirmed" into a confirmation, and it re-generates the committed v4 statistics byte for byte.</p>
+      <p class="body">The fifth campaign tested the explanation the fourth had left open. <b>Removing overlap by hand reproduced the wall.</b> The v4 test had found a wall at strength 0, and the replication had shown it could form without the confounder. Could a lack of overlap account for it? The experiment divided each cohort into five equal-sized segments by an observed feature. It funded the top utilization segment at a fraction of the common rate while holding overall approval constant. The features and planted defaults stayed byte-identical. Every cell ran at strength 0. The feature used to remove overlap was observable. The design's SHA-256 was committed to <code>PREREGISTRATION.md</code>. The 400-run matrix started four minutes after that commit became public.</p>
+      <p class="body">The primary outcome was the control lever's declined-cohort calibration error at severity 0, comparing depth 1 with depth 0. The median increase was <b>+0.0213</b> in the flat world, with increases on 24/25 seeds, and <b>+0.0268</b> in the SCM, with increases on 24/25. Both exceeded their floors. Each floor was the noise of moving the cutoff inside the segments at an unchanged rate, measured in the same experiment. The frontier, the secondary outcome, receded one step in each world and was <b>confirmed on its floor</b>. In the flat world 13 receded out of 25 with 0 advancing. In the SCM 15 receded out of 25 with 0 advancing. The placebo removed overlap on a feature with no risk coefficient. It held (+0.0008, 14/25). Under the registered falsification rule the overlap explanation is <b>stated as measured</b>.</p>
+      <p class="body">The README disclosed a correction made after the data were seen. The script tested the floating-point median against the 0.2 floor with a raw <code>&gt;=</code> comparison. In the flat world the one-step shift was stored as 0.6 − 0.4. It missed the floor until the comparison allowed a tolerance of 10⁻⁹. This change can only turn a false “not confirmed” into a confirmation. The script reproduces the committed v4 statistics byte for byte.</p>
 
       <div class="dtable-wrap reveal">
         <table class="dtable">
-          <caption>segmented selection at strength 0 — artifacts/segment_stats.csv · 400 runs · depth 1 vs depth 0 on utilization · pre-registered by digest, 2026-11-03</caption>
+          <caption>Segmented selection at strength 0, 400 runs with a depth 1 versus depth 0 comparison on utilization, pre-registered by digest on 2026-11-03 (artifacts/segment_stats.csv)</caption>
           <thead><tr><th>hypothesis</th><th>world</th><th>median</th><th>floor</th><th>seeds moving</th><th>verdict</th></tr></thead>
           <tbody>
             <tr><td>H-C1f — error rise at severity 0</td><td>flat</td><td class="hi">+0.0213</td><td>0.0064</td><td>24/25 rose</td><td class="pass">confirmed</td></tr>
@@ -1009,7 +1016,7 @@
         </table>
       </div>
 
-      <p class="body">That ledger is the closing argument. The replication moved a median and said so; the feedback decomposition confirmed one of its own three predictions and reported the other two as measured-opposite and not-confirmed; the interventional test took this essay's central attribution and withdrew it; and the replication on fresh seeds confirmed, under a digest published before the first seed ran, the one thing the surface had only observed; and a second experiment under its own digest removed overlap by hand and reproduced the wall at strength 0, naming the cause the surface could only flag. What survives is every boundary measurement — the frontier, its 0.2–0.4 range, the counterfactual collapse. What fell is the explanatory sentence. The harness has now disagreed with its author in public, on committed evidence — <b>that is the property worth governing with</b>.</p>
+      <p class="body">The record preserves what each test settled. Repeating the frontier sweep moved the SCM median. The feedback study confirmed one of its three predictions. The policy-switch result went against the predicted direction, and the exploration prediction was not confirmed. A direct intervention led the essay to withdraw its explanation for both failures. The next test committed its digest before the first fresh seed ran and confirmed the full-strength effect the surface had only suggested. A second experiment, registered under its own digest, reproduced the wall at strength 0 by removing overlap. Every boundary measurement stands, including the frontier, its observed 0.2–0.4 range and the collapse of the counterfactual advantage. The original causal explanation fell. A lender can inspect the committed evidence that led the author to change that conclusion. <b>That public record of correction matters for governance.</b></p>
     </section>
 
     <!-- CODE & DATA -->
@@ -1017,7 +1024,7 @@
       <div class="sec-eyebrow">§ Companion</div>
       <h2>Code &amp; Data</h2>
 
-      <p class="body">The code and data behind this entry live in <b><a href="https://github.com/hossainpazooki/closed-loop-default-detection" target="_blank" rel="noopener" style="color:var(--gold)">closed-loop-default-detection</a></b> — the published harness behind every number above: version history with committed evidence, notable results recorded next to stated limitations, and frontier CSVs that recompute the headline.</p>
+      <p class="body">The project repository, <b><a href="https://github.com/hossainpazooki/closed-loop-default-detection" target="_blank" rel="noopener" style="color:var(--gold)">closed-loop-default-detection</a></b>, contains the harness, the data and the evidence behind the figures. Its release history records which measurements shipped together. The results sit alongside their limits, and the committed CSVs let readers recompute the frontier.</p>
 
       <div class="linkrow reveal">
         <a href="https://github.com/hossainpazooki/closed-loop-default-detection" target="_blank" rel="noopener">GitHub ↗</a>
@@ -1026,17 +1033,18 @@
       </div>
 
       <div class="install reveal">
-        <div class="install-bar"><span>reproduce the numbers from committed evidence</span><span>MIT · deterministic per seed</span></div>
+        <div class="install-bar"><span>Reproduce the results from committed data</span><span>MIT · deterministic per seed</span></div>
         <div class="install-body"><span class="p">$</span> pip install closed-loop-default-detection
-<span class="p">$</span> python scripts/paired_significance.py   <span class="c"># the −13.5% MAE headline, 25 seeds, Wilcoxon p = 1.5e-7</span>
-<span class="p">$</span> python scripts/paired_significance.py --sweep-csv artifacts/seed_sweep_spaced.csv   <span class="c"># spaced replication: 22/25, p = 1.6e-6</span>
-<span class="p">$</span> python scripts/feedback_sweep_stats.py  <span class="c"># v0.3.0 hypotheses H1–H4 from the committed 450-run sweep</span>
-<span class="p">$</span> python scripts/surface_stats.py         <span class="c"># v4 surface verdicts — fail-closed on missing cells</span>
+<span class="p">$</span> python scripts/paired_significance.py   <span class="c"># −13.5% change in MAE across 25 seeds, Wilcoxon p = 1.5e-7</span>
+<span class="p">$</span> python scripts/paired_significance.py --sweep-csv artifacts/seed_sweep_spaced.csv   <span class="c"># positive on 22/25 spaced seeds, p = 1.6e-6</span>
+<span class="p">$</span> python scripts/feedback_sweep_stats.py  <span class="c"># v0.3.0 checks H1–H4 (three profit hypotheses and an integrity control) using the 450-run data first released in v0.4.0</span>
+<span class="p">$</span> python scripts/surface_stats.py         <span class="c"># v4 surface verdicts require every cell</span>
 <span class="c">#</span> artifacts/loop_frontier*.csv · frontier_sweep{,_spaced}.csv · seed_sweep_spaced.csv · surface_*.csv
 <span class="c">#</span> exact pins for float-exact reproduction: requirements-dev.txt</div>
       </div>
 
-      <p class="note"><b>Versions.</b> v0.1.0 (2026-07-03) ships the harness — the loop, two worlds, eight levers, 123 tests. v0.2.0 (2026-07-14) adds the EMP measurement layer and the 25-seed sweep — 149 tests, every v0.1.0 column of the committed CSVs verified byte-identical. v0.3.0 (2026-07-22) adds the three-arm feedback-loop profit decomposition and its 450-run sweep — 203 tests. Committed at the repo tip, unreleased: the spaced-seed replication, the v4 <code>unobserved_strength</code> × severity surface with its verdicts, a doc-number gate that recomputes every quoted figure in CI (15 claims, with hash pins on every artifact), the strength-1.0 replication, pre-registered by digest and run on 25 fresh seeds, and the segmented-selection experiment, pre-registered by digest, 400 runs with the confounder off — suite at 340. Full release notes, semver policy, and reading caveats live in the <a href="https://github.com/hossainpazooki/closed-loop-default-detection/blob/master/CHANGELOG.md" target="_blank" rel="noopener" style="color:var(--gold)">changelog</a>.</p>
+      <p class="note"><b>Versions.</b> v0.1.0 (2026-07-03) shipped the loop, two worlds, eight levers and 123 tests. v0.2.0 (2026-07-14) added the EMP layer and the 25-seed sweep, with 149 tests. Every v0.1.0 column in the committed CSVs was verified byte-identical. v0.3.0 (2026-07-22) shipped the three-arm feedback profit decomposition, its 450-run sweep scripts and README results table, with 203 tests. The sweep data file, artifacts/feedback_profit_sweep.csv, was first committed on 2026-07-29 and first released in v0.4.0.</p>
+      <p class="note">v0.4.0 (2026-11-10) shipped the spaced-seed replication, the v4 <code>unobserved_strength</code> × severity surface and its verdicts, and the CI gate that recomputes registered figures and pins every artifact by hash. It also shipped the strength-1.0 replication, registered by digest and run on 25 fresh seeds, and the segmented-selection experiment, registered by digest and run for 400 runs with the confounder off. The gate now covers 16 claims, and the current suite has 355 tests. The <a href="https://github.com/hossainpazooki/closed-loop-default-detection/blob/master/CHANGELOG.md" target="_blank" rel="noopener" style="color:var(--gold)">changelog</a> gives the full release notes, semantic versioning policy and reading caveats.</p>
     </section>
 
     <!-- CITATION -->
@@ -1069,7 +1077,7 @@
   title   = {closed-loop-default-detection},
   author  = {Pazooki, Hossain},
   year    = {2026},
-  version = {0.3.0},
+  version = {0.4.0},
   license = {MIT},
   url     = {https://github.com/hossainpazooki/closed-loop-default-detection}
 }</div>
@@ -1100,7 +1108,7 @@
 <footer>
   <div class="wrap foot">
     <div class="col-thesis">
-      <div class="t"><span class="k">generate</span> → <span class="k">measure</span> → <span class="k">improve</span> → <span class="k">regenerate</span>.<br />Limits are reported, not smoothed over.</div>
+      <div class="t"><span class="k">generate</span> → <span class="k">measure</span> → <span class="k">improve</span> → <span class="k">regenerate</span>.<br />The results report the limits each experiment found.</div>
       <div class="copy">© 2026 Hossain Pazooki</div>
     </div>
     <div class="foot-links">
