@@ -77,6 +77,7 @@
     border:1px solid var(--line-soft);
     border-radius:4px;padding:1px 6px;white-space:nowrap;
   }
+  @media(max-width:360px){code.brk{white-space:normal}}
 
   .eyebrow{
     font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;
@@ -710,7 +711,7 @@
 
       <h3 id="s2-round">One round in the causal world</h3>
 
-      <p class="body">Follow the SCM round at seed 42 and severity 0.4 in <code>artifacts/loop_frontier_scm.csv</code>. <b>Generate.</b> The cohort has 4,000 applicants. The harness knows which will default because it planted their outcomes. The default rate across the cohort is 17.5%. The policy funds the lowest-risk 60% by its selection score. Severity determines how closely that score follows latent risk. At 0, approval is random with respect to risk. At 1, the score would track the full latent risk, including a component absent from every feature column. At 0.4 the 2,400 funded rows have a planted default rate near <b>8.8%</b>. Among the 1,600 declined rows it is <b>30.4%</b>. The harness keeps those declined outcomes for grading and hides them from every model.</p>
+      <p class="body">Follow the SCM round at seed 42 and severity 0.4 in <code class="brk">artifacts/<wbr>loop_frontier_scm.csv</code>. <b>Generate.</b> The cohort has 4,000 applicants. The harness knows which will default because it planted their outcomes. The default rate across the cohort is 17.5%. The policy funds the lowest-risk 60% by its selection score. Severity determines how closely that score follows latent risk. At 0, approval is random with respect to risk. At 1, the score would track the full latent risk, including a component absent from every feature column. At 0.4 the 2,400 funded rows have a planted default rate near <b>8.8%</b>. Among the 1,600 declined rows it is <b>30.4%</b>. The harness keeps those declined outcomes for grading and hides them from every model.</p>
 
       <p class="body"><b>Measure.</b> The PD model trains on the 2,400 funded rows alone. It scores the 1,600 declined applicants, and the harness checks those scores against the hidden outcomes. The model gives them a mean PD of 21.3%. The planted rate is 30.4%, an underestimate the lender could never see from its own repayment records. Declined-cohort ECE is <b>0.112</b>, above the 0.10 target. <b>Improve.</b> IPW fits a propensity model and gives more weight to funded rows that resemble declines. ECE falls to <b>0.097</b>. That one lever lets the round pass. Retraining on a fresh cohort with the same censoring gives 0.114 and misses the target. The same lever passes in the flat world (0.092). Its value depends on the world and the severity.</p>
 
