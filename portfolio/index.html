@@ -127,6 +127,7 @@
   @media(max-width:600px){.page-links{margin-top:16px}}
 
   /* ---------- the cross-section ---------- */
+  .band{margin-top:40px}
   .xwrap{margin-top:40px;position:relative}
   .marker{
     position:absolute;top:46%;
@@ -390,7 +391,31 @@
     </nav>
 
     <div class="xcap">
-      <span>every cell is a link — the section is the site map</span>
+      <span>every cell is a link</span>
+    </div>
+  </section>
+
+  <!-- INFERENCE — outside the cross-section -->
+  <section class="wrap band" aria-label="Inference">
+    <div class="plane">
+      <div class="plane-label">
+        <div class="p-num">INFERENCE</div>
+        <p class="p-what">The KV-cache work the planes' discipline comes from.</p>
+      </div>
+      <div class="cells c3">
+        <a class="cell" href="https://carryover.pub" target="_blank" rel="noopener">
+          <span class="n">carryover <span class="go">↗</span></span>
+          <span class="d">paper: what a cached context is still worth after a handoff, and what ends it before one</span>
+        </a>
+        <a class="cell" href="/blog/why-cache-hits-fail/">
+          <span class="n">prefix-mortality <span class="go">→</span></span>
+          <span class="d">post: the same one-word edit, sent to two engines, came back with four different token counts</span>
+        </a>
+        <a class="cell" href="https://github.com/vllm-project/vllm/pull/73246" target="_blank" rel="noopener">
+          <span class="n">vLLM #73246 <span class="go">↗</span></span>
+          <span class="d">a pull request I opened, which proposes GET /v1/cache_config to return block_size</span>
+        </a>
+      </div>
     </div>
   </section>
 
