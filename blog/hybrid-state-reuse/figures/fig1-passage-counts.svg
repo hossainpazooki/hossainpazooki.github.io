@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="188" viewBox="0 0 720 188" role="img" aria-label="Passages with a larger effect from linear layers">
+  <style>
+    text { font-family: system-ui,-apple-system,"Segoe UI",sans-serif; font-size: 12px; fill: #52514e; }
+    .title { font-size: 16px; font-weight: 600; fill: #0b0b0b; }
+    .heading { font-weight: 600; }
+    .count { font-variant-numeric: tabular-nums; }
+    .note { font-size: 11px; }
+    .rule { stroke: #e1e0d9; stroke-width: 1; }
+    .counted { fill: #52514e; }
+    .open { fill: #fcfcfb; stroke: #898781; stroke-width: 1; }
+  </style>
+  <rect width="720" height="188" fill="#fcfcfb"/>
+  <text class="title" x="12" y="24">When did linear layers move predictions more?</text>
+  <text x="12" y="44">Compared with 6 full-attention layers, by mean KL.</text>
+  <g>
+    <text class="heading" x="12" y="77">Post-trained reading</text>
+    <line class="rule" x1="12" y1="88" x2="344" y2="88"/>
+    <text x="12" y="113">6 linear layers</text>
+    <g>
+      <circle class="counted" cx="128" cy="109" r="5"/>
+      <circle class="open" cx="143" cy="109" r="5"/>
+      <circle class="open" cx="158" cy="109" r="5"/>
+      <circle class="open" cx="173" cy="109" r="5"/>
+      <circle class="open" cx="188" cy="109" r="5"/>
+      <circle class="open" cx="203" cy="109" r="5"/>
+      <circle class="open" cx="218" cy="109" r="5"/>
+      <circle class="open" cx="233" cy="109" r="5"/>
+    </g>
+    <text class="count" x="254" y="113">1 of 8 passages</text>
+    <text x="12" y="145">18 linear layers (all)</text>
+    <g>
+      <circle class="counted" cx="128" cy="141" r="5"/>
+      <circle class="counted" cx="143" cy="141" r="5"/>
+      <circle class="counted" cx="158" cy="141" r="5"/>
+      <circle class="counted" cx="173" cy="141" r="5"/>
+      <circle class="counted" cx="188" cy="141" r="5"/>
+      <circle class="counted" cx="203" cy="141" r="5"/>
+      <circle class="counted" cx="218" cy="141" r="5"/>
+      <circle class="counted" cx="233" cy="141" r="5"/>
+    </g>
+    <text class="count" x="254" y="145">8 of 8 passages</text>
+  </g>
+  <g>
+    <text class="heading" x="376" y="77">Base reading</text>
+    <line class="rule" x1="376" y1="88" x2="708" y2="88"/>
+    <text x="376" y="113">6 linear layers</text>
+    <g>
+      <circle class="open" cx="492" cy="109" r="5"/>
+      <circle class="open" cx="507" cy="109" r="5"/>
+      <circle class="open" cx="522" cy="109" r="5"/>
+      <circle class="open" cx="537" cy="109" r="5"/>
+      <circle class="open" cx="552" cy="109" r="5"/>
+      <circle class="open" cx="567" cy="109" r="5"/>
+      <circle class="open" cx="582" cy="109" r="5"/>
+      <circle class="open" cx="597" cy="109" r="5"/>
+    </g>
+    <text class="count" x="618" y="113">0 of 8 passages</text>
+    <text x="376" y="145">18 linear layers (all)</text>
+    <g>
+      <circle class="counted" cx="492" cy="141" r="5"/>
+      <circle class="counted" cx="507" cy="141" r="5"/>
+      <circle class="counted" cx="522" cy="141" r="5"/>
+      <circle class="counted" cx="537" cy="141" r="5"/>
+      <circle class="open" cx="552" cy="141" r="5"/>
+      <circle class="open" cx="567" cy="141" r="5"/>
+      <circle class="open" cx="582" cy="141" r="5"/>
+      <circle class="open" cx="597" cy="141" r="5"/>
+    </g>
+    <text class="count" x="618" y="145">4 of 8 passages</text>
+  </g>
+  <text class="note" x="12" y="176">For 6 linear layers, mean KL is averaged over the draws.</text>
+</svg>

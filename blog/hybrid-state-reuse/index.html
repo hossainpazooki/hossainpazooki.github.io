@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#FFFFFF" />
+<script>document.documentElement.classList.add('js');</script>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=2" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+<title>When a hybrid model reuses another checkpoint's state, which part moves its predictions?</title>
+<meta name="description" content="I had one checkpoint of a hybrid language model continue from state computed by another checkpoint of the same model, then measured how much its next-token predictions changed." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme:light;
+    --ink:#FFFFFF;
+    --ink-2:#FAFAFA;
+    --panel:#FFFFFF;
+    --panel-2:#F5F5F5;
+    --line:#D9D9D9;
+    --line-soft:#EAEAEA;
+    --text:#1A1A1A;
+    --text-2:#444444;
+    --muted:#6F6F6F;
+    --gold:#8A6217;
+    --gold-dim:#D3BE8F;
+    --gold-hover:#704D10;
+    --header-bg:rgba(255,255,255,.85);
+    --maxw:760px;
+    --sans:'Source Sans 3',system-ui,-apple-system,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    --title:clamp(28px,4.4vw,42px);
+    --frame:1080px;
+    --ok:#1E7A4D;
+    --block:#AE4529;
+    --blue:#2D5FA3;
+    --wash-1:rgba(26,26,26,.025);
+    --wash-2:rgba(26,26,26,.05);
+    --ch-gold:var(--gold);
+    --ch-blue:var(--blue);
+    --ch-ref:var(--muted);
+    --ch-grid:var(--line);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:var(--sans);
+    font-weight:400;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--gold);color:var(--ink)}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+  code{font-family:var(--mono)}
+  p code, li code, td code, .note code, .cap code{
+    font-size:max(12px,.9em);color:var(--gold);
+    background:var(--ink-2);
+    border:1px solid var(--line-soft);
+    border-radius:4px;padding:1px 6px;white-space:nowrap;
+  }
+
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;
+    text-transform:uppercase;color:var(--muted);
+    display:inline-flex;align-items:center;gap:.6em;
+  }
+  .eyebrow::before{content:"";width:18px;height:1px;background:var(--gold);display:inline-block}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:var(--header-bg);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    height:60px;
+  }
+  .brand{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:.04em;
+    color:var(--text);
+  }
+  .brand .dot{color:var(--gold)}
+  .nav-links{display:flex;gap:24px;align-items:center}
+  .nav-links a{
+    font-size:14px;
+    font-weight:500;
+    color:var(--muted);
+    white-space:nowrap;
+    transition:color .18s ease;
+  }
+  .nav-links a:hover{color:var(--text)}
+  @media(max-width:600px){.nav-links{gap:16px}}
+  @media(max-width:420px){.nav-links a.hideable{display:none}}
+
+  /* ---------- article shell: sticky contents + reading column ---------- */
+  .shell{
+    display:grid;grid-template-columns:230px minmax(0,1fr);
+    gap:56px;align-items:start;
+    padding:64px 0 40px;
+    max-width:var(--frame);
+  }
+  @media(max-width:1020px){.shell{grid-template-columns:minmax(0,1fr);gap:0;padding-top:44px}}
+  .shell > *{min-width:0}
+
+  .toc{
+    position:sticky;top:88px;
+    font-family:var(--sans);
+  }
+  .toc .toc-label{
+    font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:16px;
+  }
+  .toc ol{list-style:none;display:flex;flex-direction:column;gap:2px}
+  .toc a{
+    display:flex;gap:10px;align-items:baseline;
+    font-size:14px;line-height:1.5;color:var(--muted);
+    padding:5px 10px;border-left:2px solid transparent;
+    transition:color .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .toc a .n{flex:none;font-family:var(--mono);font-size:12px;color:var(--muted);opacity:.7;width:12px}
+  .toc a:hover{color:var(--text)}
+  .toc a.active{
+    color:var(--gold);border-left-color:var(--gold);
+  }
+  .toc a.sub{padding-left:32px;font-size:13px;opacity:.9}
+  @media(max-width:1020px){
+    .toc{position:static;margin-bottom:40px;border:1px solid var(--line);border-radius:6px;padding:16px 14px;background:var(--ink-2)}
+  }
+
+  .article{max-width:720px}
+  .article > * + *{margin-top:22px}
+
+  /* ---------- article header ---------- */
+  .kicker{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+  .kicker a{color:var(--gold)}
+  h1.title{font-family:var(--sans);font-weight:400;font-size:var(--title);line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin-top:14px}
+  h1.title .dim{color:var(--text-2)}
+
+  .tldr{
+    display:flex;gap:16px;align-items:flex-start;
+    border-left:3px solid var(--gold);
+    padding:4px 0 4px 18px;
+    margin-top:26px;
+  }
+  .tldr .tag{
+    flex:none;font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;
+    text-transform:uppercase;color:var(--gold);
+    padding-top:4px;
+  }
+  .tldr p{font-size:15.5px;color:var(--text-2);line-height:1.65}
+  .tldr p b{color:var(--text);font-weight:500}
+  .tldr .pillbtn{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+    color:var(--gold);border:1px solid var(--gold-dim);border-radius:999px;
+    padding:3px 12px;margin-left:6px;white-space:nowrap;
+    transition:color .15s ease,border-color .15s ease;
+    vertical-align:2px;
+  }
+  .tldr .pillbtn:hover{color:var(--gold-hover);border-color:var(--gold-hover)}
+
+  .byline{
+    border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
+    padding:14px 0;margin-top:26px;
+    display:flex;gap:10px 22px;flex-wrap:wrap;align-items:baseline;
+    font-size:14px;color:var(--muted);
+  }
+  .byline .who{color:var(--text);font-weight:600}
+  .byline a{color:var(--gold)}
+  .byline a:hover{color:var(--gold-hover)}
+
+  .companion-note{
+    font-size:13px;color:var(--muted);line-height:1.6;font-style:italic;
+  }
+  .companion-note a{color:var(--gold);font-style:normal}
+
+  /* ---------- sections ---------- */
+  .sec{margin-top:64px;scroll-margin-top:84px}
+  .sec-eyebrow{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+  .sec h2{margin-top:10px;font-family:var(--sans);font-size:19px;font-weight:600;color:var(--text);line-height:1.3}
+  .sec h3{
+    margin-top:40px;font-size:17px;font-weight:600;letter-spacing:-.01em;
+    scroll-margin-top:84px;
+  }
+  .article p.body{font-size:16px;color:var(--text-2);line-height:1.72}
+  .article p.body + p.body{margin-top:18px}
+  .article .cards3 + p.body{margin-top:22px}
+  .article .dtable-wrap + p.body{margin-top:18px}
+  .article p.body b{color:var(--text);font-weight:500}
+  .article p.body i{color:var(--text-2)}
+  sup.cite{font-size:12px;line-height:0}
+  sup.cite a{color:var(--blue);font-family:var(--mono);letter-spacing:0}
+  sup.cite a:hover{color:var(--gold)}
+
+  /* ---------- figure frame ---------- */
+  .fig{margin-top:30px}
+  .fig .cap{
+    font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.005em;
+  }
+  .fig .cap .fno{color:var(--gold);font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;margin-right:8px}
+  .fig .legend{
+    display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:10px;
+  }
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;
+    font-family:var(--mono);font-size:12px;color:var(--text-2);letter-spacing:.02em;
+  }
+  .chip .b{
+    width:17px;height:17px;border-radius:5px;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:12px;color:var(--ink);
+  }
+  .chip .b.gold{background:var(--ch-gold)}
+  .chip .b.blue{background:var(--ch-blue)}
+  .chip .b.ref{background:transparent;color:var(--ch-ref);border:1.5px dashed var(--ch-ref)}
+  .chip .b.okc{background:var(--ok)}
+  .chip .b.badc{background:var(--block)}
+  .chip .b.neutral{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .fig-body{
+    margin-top:12px;border:1px solid var(--line);border-radius:6px;
+    background:var(--ink-2);padding:18px 14px 12px;overflow-x:auto;
+  }
+  .fig-body svg{display:block;width:100%;height:auto;min-width:540px}
+  .fig .foot{
+    margin-top:10px;font-family:var(--mono);font-size:12px;color:var(--muted);
+    letter-spacing:.03em;line-height:1.6;
+  }
+  .fig .foot a{color:var(--gold)}
+  /* svg text + marks inherit theme */
+  .svg-t{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+  .svg-t2{font-family:var(--mono);font-size:10.5px;fill:var(--text-2)}
+  .svg-tt{font-family:var(--mono);font-size:11px;fill:var(--text)}
+  .svg-gold{fill:var(--ch-gold)}
+  .svg-blue{fill:var(--ch-blue)}
+  .svg-ref{fill:var(--ch-ref)}
+  .svg-lgold{stroke:var(--ch-gold)}
+  .svg-lblue{stroke:var(--ch-blue)}
+  .svg-lref{stroke:var(--ch-ref)}
+  .svg-grid{stroke:var(--ch-grid);stroke-width:1}
+  .svg-axis{stroke:var(--line);stroke-width:1}
+  .svg-panel{fill:var(--panel)}
+  .svg-wash{fill:var(--wash-2)}
+  .svg-badline{stroke:var(--block)}
+  .svg-badfill{fill:var(--block)}
+  .svg-okfill{fill:var(--ok)}
+  .svg-goldline{stroke:var(--gold)}
+  .svg-goldfill{fill:var(--gold)}
+  .svg-mutedfill{fill:var(--muted)}
+  .svg-surface{fill:var(--ink-2)}
+
+  /* ---------- three-across callout cards ---------- */
+  .cards3{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px;
+  }
+  .card{
+    border:1px solid var(--line);border-radius:6px;background:var(--ink-2);
+    padding:16px 16px;
+  }
+  .card .ic{
+    width:22px;height:22px;border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:12px;color:var(--ink);
+    background:var(--gold);margin-bottom:10px;
+  }
+  .card .ic.blue{background:var(--blue)}
+  .card .ic.okc{background:var(--ok)}
+  .card .ic.badc{background:var(--block)}
+  .card h4{font-size:14.5px;font-weight:600;letter-spacing:-.005em}
+  .card p{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.55}
+  .card p b{color:var(--text);font-weight:500}
+  @media(max-width:720px){.cards3{grid-template-columns:1fr}}
+
+  /* ---------- data table ---------- */
+  .dtable-wrap{margin-top:22px;overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+  table.dtable{
+    border-collapse:collapse;width:100%;min-width:520px;
+    font-size:13.5px;background:var(--ink-2);
+  }
+  .dtable caption{
+    caption-side:top;text-align:left;
+    font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;
+    text-transform:uppercase;color:var(--muted);
+    padding:11px 16px;border-bottom:1px solid var(--line);
+    background:var(--wash-1);
+  }
+  .dtable th,.dtable td{
+    padding:10px 16px;text-align:left;border-bottom:1px solid var(--line-soft);
+    white-space:nowrap;
+  }
+  .dtable th{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+  .dtable td{font-family:var(--mono);font-size:13px;color:var(--text-2)}
+  .dtable td:first-child{color:var(--text)}
+  .dtable tr:last-child td{border-bottom:0}
+  .dtable .pass{color:var(--ok)}
+  .dtable .fail{color:var(--block)}
+  .dtable .hi{color:var(--gold)}
+
+  /* ---------- install / code panel ---------- */
+  .install{
+    margin-top:22px;
+    border:1px solid var(--line);border-radius:6px;overflow:hidden;
+    background:var(--panel);
+  }
+  .install-bar{
+    border-bottom:1px solid var(--line);padding:9px 16px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;
+    text-transform:uppercase;color:var(--muted);
+    background:var(--wash-1);
+  }
+  .install-body{
+    padding:16px;font-family:var(--mono);
+    font-size:clamp(12px,1.9vw,13px);line-height:1.8;color:var(--text);
+    overflow-x:auto;white-space:pre;
+  }
+  .install-body .p{color:var(--muted)}
+  .install-body .c{color:var(--muted)}
+  .install-body .k{color:var(--gold)}
+  .install-body .g{color:var(--ok)}
+  .copybtn{
+    font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;
+    text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line);border-radius:5px;background:transparent;
+    padding:4px 10px;cursor:pointer;
+    transition:color .15s ease,border-color .15s ease;
+  }
+  .copybtn:hover{color:var(--gold);border-color:var(--gold-dim)}
+
+  /* ---------- quote / cite-as ---------- */
+  .citeq{
+    margin-top:22px;border-left:3px solid var(--line);
+    padding:6px 0 6px 18px;
+    font-size:14.5px;color:var(--text-2);line-height:1.7;
+  }
+  .citeq i{color:var(--text-2)}
+  .citeq a{color:var(--gold);word-break:break-all}
+
+  /* ---------- references ---------- */
+  .refs{margin-top:22px;counter-reset:ref}
+  .refs li{
+    list-style:none;position:relative;
+    padding:0 0 14px 40px;
+    font-size:14px;color:var(--text-2);line-height:1.65;
+    scroll-margin-top:96px;
+  }
+  .refs li::before{
+    counter-increment:ref;content:"[" counter(ref) "]";
+    position:absolute;left:0;top:1px;
+    font-family:var(--mono);font-size:12px;color:var(--gold);
+  }
+  .refs li i{color:var(--text-2)}
+  .refs li a{color:var(--gold);font-family:var(--mono);font-size:12.5px}
+  .refs li a:hover{color:var(--gold-hover)}
+
+  /* ---------- links row ---------- */
+  .linkrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .linkrow a{
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.02em;
+    border:1px solid var(--line);border-radius:999px;padding:7px 15px;
+    color:var(--text-2);background:var(--wash-1);
+    display:inline-flex;align-items:center;gap:8px;
+    transition:color .15s ease,border-color .15s ease;
+  }
+  .linkrow a:hover{color:var(--gold);border-color:var(--gold-dim)}
+  .linkrow a b{color:var(--gold);font-weight:400}
+
+  .note{margin-top:18px;font-size:13.5px;color:var(--muted);line-height:1.6}
+  .note b{color:var(--text);font-weight:500}
+
+  /* ---------- to-top ---------- */
+  .totop{
+    position:fixed;right:22px;bottom:22px;z-index:40;
+    width:42px;height:42px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    font-family:var(--sans);font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .25s ease,color .15s ease;
+  }
+  .totop.show{opacity:1;pointer-events:auto}
+  .totop:hover{color:var(--gold)}
+
+  /* the footer keeps the homepage's column */
+  footer.wrap{max-width:var(--maxw);margin-left:auto;margin-right:auto;padding:0 28px}
+  @media(max-width:600px){footer.wrap{padding:0 18px}}
+  footer.wrap{margin-top:72px}
+  .go{color:var(--gold)}
+  /* ---------- footer ---------- */
+  .foot{
+    border-top:1px solid var(--line-soft);
+    padding:22px 0 46px;
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12px;color:var(--muted);
+  }
+  .foot a{transition:color .18s ease}
+  .foot a:hover{color:var(--text)}
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+  /* ---------- post page (why-cache-hits-fail): additions to the essay's rules ---------- */
+  .wrap.shell{padding:64px 28px 40px}
+  @media(max-width:1020px){.wrap.shell{padding-top:44px}}
+  @media(max-width:600px){.wrap.shell{padding-left:18px;padding-right:18px}}
+  .standfirst{font-size:17px;line-height:1.65;color:var(--text-2)}
+  .standfirst a,.article p.body a{color:var(--gold);border-bottom:1px solid var(--gold-dim);transition:color .18s ease,border-color .18s ease}
+  .standfirst a:hover,.article p.body a:hover{color:var(--gold-hover);border-bottom-color:var(--gold-hover)}
+  .sec > h2 + *{margin-top:22px}
+  .sec > figure.pfig,.sec > details.ptable + p.body,.sec > figure.pfig + p.body{margin-top:26px}
+  figure.pfig{border:1px solid var(--line);border-radius:6px;background:#fcfcfb;padding:10px;overflow-x:auto}
+  figure.pfig img{display:block;width:100%;height:auto;min-width:560px;margin:0 auto}
+  details.ptable{margin-top:12px}
+  details.ptable summary{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.03em;color:var(--muted);cursor:pointer}
+  details.ptable summary:hover{color:var(--text)}
+  details.ptable .dtable-wrap{margin-top:12px}
+  details.ptable .dtable th,details.ptable .dtable td{white-space:normal;vertical-align:top}
+  details.ptable .dtable th{min-width:110px}
+
+  /* Site header: the same markup and rules on every page. The logo is drawn in the text colour through a mask, so
+     it follows the paper and ink themes. The subheader holds page links, external links and the theme switch. */
+  html{scroll-padding-top:72px}
+  .site-hd{position:sticky;top:0;z-index:50;background:var(--header-bg,var(--bg));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft,var(--line))}
+  .site-hd .wrap,.sub-hd .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  .site-hd .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .site-hd .brand{display:inline-flex;align-items:center;color:var(--text);line-height:0}
+  .site-hd .logo{display:block;width:38px;height:26px;background:currentColor;-webkit-mask:url(/hp-logo.png) center/contain no-repeat;mask:url(/hp-logo.png) center/contain no-repeat}
+  .site-hd .brand:hover .logo{background:var(--gold,var(--accent))}
+  .site-hd .nav-links{display:flex;gap:24px;align-items:center}
+  .site-hd .nav-links a{font-family:var(--mono);font-size:13px;letter-spacing:.02em;color:var(--muted);white-space:nowrap;text-decoration:none;transition:color .18s ease}
+  .site-hd .nav-links a:hover{color:var(--text)}
+  .site-hd .nav-links a[aria-current="page"]{color:var(--text);text-decoration:underline;text-decoration-color:var(--gold,var(--accent));text-decoration-thickness:1px;text-underline-offset:7px}
+  .sub-hd{border-bottom:1px solid var(--line-soft,var(--line))}
+  .sub-hd .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;min-height:44px;padding-top:6px;padding-bottom:6px}
+  .sub-hd .sub-l,.sub-hd .sub-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+  .sub-hd .sub-r{margin-left:auto}
+  .sub-hd a{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--muted);white-space:nowrap;text-decoration:none;transition:color .18s ease}
+  .sub-hd a:hover{color:var(--text)}
+  .sub-hd a.ext{color:var(--gold,var(--accent))}
+  .sub-hd .crumb{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+  .sub-hd .crumb b{color:var(--text);font-weight:500}
+  @media(max-width:600px){.site-hd .wrap,.sub-hd .wrap{padding:0 18px}.sub-hd .wrap{padding-top:6px;padding-bottom:6px}.site-hd .nav-links{gap:18px}}
+  /* Homepage type: the header links in the page's sans, after the shared block above */
+  .site-hd .nav-links a{font-family:var(--sans);font-size:14px;font-weight:500;letter-spacing:normal}
+  /* ---------- this post: tables whose cells wrap, plain lists ---------- */
+  .dtable.wrapcells th,.dtable.wrapcells td{white-space:normal;vertical-align:top}
+  .dtable.wrapcells th{min-width:110px}
+  .dtable.wrapcells td + td{white-space:nowrap}
+  .article ul.plist{margin-top:18px;padding-left:22px;list-style:disc}
+  .sec > h2 + ul.plist{margin-top:22px}
+  .article ul.plist li{font-size:16px;color:var(--text-2);line-height:1.72;padding-left:2px}
+  .article ul.plist li + li{margin-top:10px}
+  .article ul.plist li::marker{color:var(--muted)}
+  .article ul.plist + p.body{margin-top:18px}
+  .article > figure.pfig,.article > figure.pfig + p.body{margin-top:26px}
+</style>
+<noscript><style>.reveal{opacity:1;transform:none}.copybtn{display:none}</style></noscript>
+</head>
+<body>
+
+<header class="site-hd">
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Hossain Pazooki, home"><span class="logo" aria-hidden="true"></span></a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="/portfolio/">portfolio</a>
+      <a href="/cv/">cv</a>
+      <a href="/blog/" aria-current="page">blog</a>
+    </nav>
+  </div>
+</header>
+<main id="top">
+<div class="wrap shell">
+
+  <aside class="toc" aria-label="Contents">
+    <div class="toc-label">Contents</div>
+    <ol>
+      <li><a href="#s1" data-spy="s1"><span class="n">1</span>The question</a></li>
+      <li><a href="#s2" data-spy="s2"><span class="n">2</span>What I measured</a></li>
+      <li><a href="#s3" data-spy="s3"><span class="n">3</span>How large the change is</a></li>
+      <li><a href="#s4" data-spy="s4"><span class="n">4</span>Which state, in total</a></li>
+      <li><a href="#s5" data-spy="s5"><span class="n">5</span>Layer for layer</a></li>
+      <li><a href="#s6" data-spy="s6"><span class="n">6</span>How it varies with the amount cached</a></li>
+      <li><a href="#s7" data-spy="s7"><span class="n">7</span>Which way the predictions move</a></li>
+      <li><a href="#s8" data-spy="s8"><span class="n">8</span>The larger model</a></li>
+      <li><a href="#s9" data-spy="s9"><span class="n">9</span>What this does not show</a></li>
+      <li><a href="#method" data-spy="method"><span class="n"></span>Method</a></li>
+    </ol>
+  </aside>
+
+  <article class="article">
+
+    <div class="kicker">forthcoming · <a href="/blog/">the blog</a></div>
+    <h1 class="title">When a hybrid model reuses another checkpoint's state, which part moves its predictions?</h1>
+
+    <div class="byline">
+      <span class="who">Hossain Pazooki</span>
+      <span>December 2026</span>
+      <span>13 min read</span>
+    </div>
+
+<!-- POST BODY START -->
+      <p class="body"><b>In short.</b> I had one checkpoint of a hybrid language model continue from state computed by another checkpoint of the same model, then measured how much its next-token predictions changed. The change was small: across eight passages with one small public hybrid, the change averaged over the scored tokens was, for the median passage, about 4 times smaller than the difference between the two checkpoints' own predictions with one checkpoint reading, and about 9 times smaller with the other. It also moved the reader toward the writer's predictions. Both types of state contributed. Layer for layer, the keys and values of a full-attention layer changed predictions about three to four and a half times as much, for the median passage, as the recurrent state of a linear-attention layer. In total, the linear layers still had a similar or greater effect; the model has three times as many of them. That lead was smaller with 767 cached tokens than with 16. An earlier measurement on two passages with a larger hybrid also put the linear layers ahead in total, by a wider margin.</p>
+      <figure class="pfig"><img src="figures/fig1-passage-counts.svg" alt="Figure 1. By mean KL averaged over the draws, the state of 6 linear layers moved predictions more than the keys and values of 6 full-attention layers on 1 of 8 passages with the post-trained reader and 0 of 8 with Base reading. With all 18 linear layers swapped, the linear layers' state moved predictions more by mean KL on 8 of 8 passages with the post-trained reader and 4 of 8 with Base reading." width="720" height="188" loading="lazy" /></figure>
+      <p class="body">This report accompanies the carryover paper. It is exploratory, based on eight passages and one small model pair, with an additional probe of one large model. The final section explains what the results do not show.</p>
+    <section class="sec" id="s1">
+      <h2>1. The question</h2>
+      <p class="body">The paper measures carryover, or how a reader checkpoint's next-token distribution changes when it continues from a state produced by different weights. In a standard transformer, that state consists of the keys and values each layer stores for every token in the prefix.</p>
+      <p class="body">A hybrid model keeps two types of state. Most layers use linear attention and store a recurrent state whose size does not depend on the prefix. A few use full attention and store keys and values for every token. This lets us ask a more specific question: when a hybrid reuses state across checkpoints, which type of state changes the predictions?</p>
+    </section>
+    <section class="sec" id="s2">
+      <h2>2. What I measured</h2>
+      <p class="body"><b>The model.</b> Qwen3.5-0.8B has 24 layers in six blocks. Each block has three linear-attention layers followed by one full-attention layer, for 18 linear layers and 6 attention layers. The model is published as a Base checkpoint and a post-trained checkpoint. Each checkpoint takes a turn as the writer and as the reader.</p>
+      <p class="body"><b>The swap.</b> Both checkpoints read the same 767 tokens and store their state. The reader then continues for 256 tokens, twice: once from its own state, and once with some layers' state replaced by the writer's. I compare the two sets of next-token distributions. Three swaps matter most: the whole state, only the keys and values of the 6 attention layers, and only the state of the 18 linear layers.</p>
+      <figure class="pfig"><img src="figures/fig2-three-swaps.svg" alt="Figure 2. Three swaps on the 24 layers of Qwen3.5-0.8B, in six blocks of three linear-attention layers followed by one full-attention layer. Both checkpoints read the same 767 tokens and store their state; the reader then continues for 256 tokens. The reader takes the writer's state in every layer, in the 6 attention layers only, or in the 18 linear layers only." width="720" height="300" loading="lazy" /></figure>
+      <p class="body"><b>The numbers.</b> For each passage, I report three statistics over the 256 positions: the median and the mean KL divergence between the two distributions, in nats per token, and the number of positions where the most likely token changed. Each table entry is the median across the eight passages. The passage is the unit of analysis, because both directions read the same text.</p>
+      <p class="body"><b>The scale.</b> I ran everything in float32. At that precision, a checkpoint that continues from its own stored state differs from the same checkpoint reading the text in one pass by about 2e-11 nats, and no top token changes. That float32 floor is far below every number in this report, so the numbers below can be read directly. Section 8 explains why that matters.</p>
+    </section>
+    <section class="sec" id="s3">
+      <h2>3. How large the change is</h2>
+      <p class="body">A reader that continues from the other checkpoint's whole state moves, but it stays far closer to itself than to the other checkpoint.</p>
+      <div class="dtable-wrap"><table class="dtable wrapcells">
+          <thead><tr><th>Compared with the reader on its own state</th><th>Base reading: median KL, mean KL, top-token changes of 256</th><th>Post-trained reading</th></tr></thead>
+          <tbody>
+            <tr><td>Reader on the writer's whole state</td><td>0.010, 0.016, 17</td><td>0.019, 0.029, 24.5</td></tr>
+            <tr><td>The other checkpoint on its own state</td><td>0.119, 0.148, 46.5</td><td>0.112, 0.145, 46.5</td></tr>
+            <tr><td>Reader with no stored state at all</td><td>0.123, 0.401, 69.5</td><td>0.162, 0.462, 65</td></tr>
+          </tbody>
+        </table></div>
+      <figure class="pfig"><img src="figures/fig3-median-kl.svg" alt="Figure 3. Median KL, in nats per token, compared with the reader on its own state, with Base reading and with the post-trained model reading: the reader on the writer's whole state, 0.010 and 0.019; the other checkpoint on its own state, 0.119 and 0.112; the reader with no stored state at all, 0.123 and 0.162. A reader that continues from the other checkpoint's whole state moves, but it stays far closer to itself than to the other checkpoint." width="720" height="206" loading="lazy" /></figure>
+      <p class="body">Each ratio below is the median over the eight passages of that passage's own ratio. It is not the ratio of two cells of the table: by mean KL those give about 9 and 5.</p>
+      <p class="body">By mean KL, for the median passage, the whole swap is about 9 times smaller than the difference between the two checkpoints when Base reads, and about 4 times smaller when the post-trained model reads. Across passages, the ratio runs from 5.5 to 14.7 with Base reading and from 2.8 to 9.9 with the post-trained model reading. For the median passage, the whole swap is 23 and 15 times smaller than having no state. The swap moved the post-trained reader more than it moved Base.</p>
+    </section>
+    <section class="sec" id="s4">
+      <h2>4. Which state, in total</h2>
+      <p class="body">Both partial swaps moved predictions.</p>
+      <div class="dtable-wrap"><table class="dtable wrapcells">
+          <thead><tr><th>State taken from the writer</th><th>Base reading: median KL, mean KL, top-token changes</th><th>Post-trained reading</th></tr></thead>
+          <tbody>
+            <tr><td>Keys and values, 6 attention layers</td><td>0.0036, 0.0081, 10</td><td>0.0052, 0.0106, 14</td></tr>
+            <tr><td>State of the 18 linear layers</td><td>0.0061, 0.0092, 14</td><td>0.0115, 0.0176, 18</td></tr>
+          </tbody>
+        </table></div>
+      <p class="body">When the post-trained model was the reader, the linear layers' state moved predictions more in total than the keys and values did: on 8 of 8 passages by median KL and by mean KL, and on 6 of 8 by top-token changes. With Base reading, the order depends on the statistic: 6 of 8 passages by median KL, 4 of 8 by mean KL, and 8 of 8 by top-token changes. By mean KL, for the median passage, the linear layers' total is 1.1 times the attention layers' total with Base reading and 1.5 times with the post-trained model reading.</p>
+      <p class="body">The two partial swaps do not add up to the whole swap. By mean KL with Base reading, the whole swap is 0.93 of their sum, and it falls below the sum on 7 of 8 passages. With the post-trained model reading, it is 1.02 of the sum, and above it on 6 of 8.</p>
+      <p class="body">A linear layer keeps two things: a recurrent state, and a short convolution state that holds the last few tokens. Nearly all of the effect comes from the recurrent state. Swapping it alone gives 0.0089 and 0.0174 by mean KL, against 0.0092 and 0.0176 for both together. Swapping only the convolution state moves the first few predictions after the handoff by up to 0.03 nats at the first token. After about six tokens, its median is between about 1e-6 and 3e-5 nats.</p>
+    </section>
+    <section class="sec" id="s5">
+      <h2>5. Layer for layer</h2>
+      <p class="body">The total compares 18 layers with 6. To compare equal numbers, I swapped subsets. For the linear layers, I took one or two per block, chosen by six random draws that use every position in a block equally often. I also compared three attention layers with one linear layer from each of the same three blocks, again using each position equally often.</p>
+      <div class="dtable-wrap"><table class="dtable wrapcells">
+          <thead><tr><th>Layers whose state was swapped</th><th>Base reading, mean KL</th><th>Post-trained reading, mean KL</th></tr></thead>
+          <tbody>
+            <tr><td>3 attention</td><td>0.0038</td><td>0.0050</td></tr>
+            <tr><td>3 linear, same blocks</td><td>0.0008</td><td>0.0015</td></tr>
+            <tr><td>6 attention (all)</td><td>0.0081</td><td>0.0106</td></tr>
+            <tr><td>6 linear</td><td>0.0020</td><td>0.0038</td></tr>
+            <tr><td>12 linear</td><td>0.0051</td><td>0.0100</td></tr>
+            <tr><td>18 linear (all)</td><td>0.0092</td><td>0.0176</td></tr>
+          </tbody>
+        </table></div>
+      <figure class="pfig"><img src="figures/fig4-layer-for-layer.svg" alt="Figure 4. Mean KL against the number of layers whose state was swapped, with Base reading and with the post-trained model reading: linear layers at 3, 6, 12 and 18, attention layers at 3 and 6. For the median passage, at equal counts, the attention layers' keys and values moved predictions more. Averaged over the draws, linear exceeded attention on 0 of 8 passages at three layers with either reader, by median KL, mean KL, and the 90th percentile. At six layers, it was 0 of 8 with Base reading; with the post-trained model reading, it was 1 of 8 by mean KL and 2 of 8 by median KL." width="720" height="356" loading="lazy" /></figure>
+      <p class="body">At equal counts, the attention layers' keys and values moved predictions more. For the median passage, three or six linear layers gave 0.22 to 0.35 of what the same number of attention layers gave. Averaged over the draws, linear exceeded attention on 0 of 8 passages at three layers with either reader, by median KL, mean KL, and the 90th percentile. At six layers, it was 0 of 8 with Base reading; with the post-trained model reading, it was 1 of 8 by mean KL and 2 of 8 by median KL. Single draws did reverse on single passages: by mean KL, in none of the 48 pairs of passage and draw with Base reading, and in 2 or 3 of 48 with the post-trained model reading.</p>
+      <p class="body">Adding linear layers raised the mean KL at every step on every passage. Within the same six blocks, going from 6 to 12 linear layers multiplied it by 2.5 and 2.6, and going from 12 to 18 multiplied it by 1.8. Each is more than the count grew. Top-token changes grew less than the count on 5 or 6 of the 8 passages at each step. Going from three attention layers to six multiplied the mean KL by 2.1, though that step also spreads the swap from three blocks to six.</p>
+      <p class="body">So the overall order results from two things pulling in opposite directions. A linear layer's state moves predictions less than an attention layer's keys and values do, and there are three times as many linear layers. The median ratio of linear to attention crossed one between 12 and 18 linear layers: twelve came to 0.6 and 0.9 of the six attention layers, and all eighteen came to 1.1 and 1.5. Passage by passage it is less tidy: with Base reading, eighteen linear layers beat the six attention layers on 4 of 8 passages, and with the post-trained model reading, twelve already beat them on 4 of 8. Three times the six-layer effect would give 0.8 and 1.1, so the layers together do more than the count alone predicts. I read the total order mostly by count. The measurements are consistent with that reading but do not prove it: every linear layer sits earlier in its block than the attention layer, and this model gives no way to separate a layer's kind from its place.</p>
+    </section>
+    <section class="sec" id="s6">
+      <h2>6. How it varies with the amount cached</h2>
+      <p class="body">Keys and values are stored per token. The recurrent state is not. To see whether that difference shows up, I kept the 256 scored tokens fixed, on the same eight passages and the same model, and cached the 16, 64, 256, 512, or 767 tokens just before them. A shorter prefix also starts later in the document, so the amount of cached text and its starting point change together.</p>
+      <div class="dtable-wrap"><table class="dtable wrapcells">
+          <thead><tr><th>Tokens cached</th><th>Whole swap, mean KL (Base, post-trained)</th><th>Linear total over attention total (Base, post-trained)</th><th>Passages where linear led, of 8 (Base, post-trained)</th><th>Six linear over six attention (Base, post-trained)</th></tr></thead>
+          <tbody>
+            <tr><td>16</td><td>0.0024, 0.0036</td><td>2.9, 2.9</td><td>8, 8</td><td>0.61, 0.60</td></tr>
+            <tr><td>64</td><td>0.0047, 0.0103</td><td>2.1, 3.0</td><td>7, 8</td><td>0.53, 0.62</td></tr>
+            <tr><td>256</td><td>0.0120, 0.0211</td><td>1.5, 2.3</td><td>6, 8</td><td>0.30, 0.47</td></tr>
+            <tr><td>512</td><td>0.0159, 0.0315</td><td>1.2, 2.2</td><td>5, 8</td><td>0.25, 0.48</td></tr>
+            <tr><td>767</td><td>0.0163, 0.0288</td><td>1.1, 1.5</td><td>4, 8</td><td>0.26, 0.36</td></tr>
+          </tbody>
+        </table></div>
+      <p class="body">Each ratio is the median over the eight passages of that passage's ratio of mean KL. "Six linear" is a six-layer swap, averaged over three fixed sets.</p>
+      <p class="body">Every swap except the convolution-state swap moved predictions more as the cached text grew from 16 to 512 tokens, with both readers. From 512 to 767 there was no consistent direction: with either reader, the whole swap rose on 5 of the 8 passages and fell on 3. The table's medians moved by about +3% with Base reading and about -8.5% with the post-trained model reading, which is small beside the spread across passages (-19% to +63%, and -42% to +132%).</p>
+      <p class="body">The linear layers' lead in total was smaller at 767 tokens than at 16: it went from 2.9 to 1.1 with Base reading and from 2.9 to 1.5 with the post-trained model reading. It did not fall at every step; with the post-trained model reading, it rose from 16 to 64. With Base reading at 767 tokens, the linear layers led on only four of the eight passages.</p>
+      <p class="body">Six linear layers moved predictions less than the six attention layers at all five lengths, on 8 of 8 passages with Base reading and on 7 or 8 of 8 with the post-trained model reading. The gap was larger at 767 tokens than at 16, though not at every step, and it depends on which six linear layers are taken.</p>
+    </section>
+    <section class="sec" id="s7">
+      <h2>7. Which way the predictions move</h2>
+      <p class="body">The swap moved the reader toward the writer. I measured how far the writer's own predictions are from the reader's, and how much of that distance the swap closed.</p>
+      <div class="dtable-wrap"><table class="dtable wrapcells">
+          <thead><tr><th>State taken from the writer</th><th>Share of the distance to the writer closed (Base reading, post-trained reading)</th><th>Share closed by softening of the same size instead</th></tr></thead>
+          <tbody>
+            <tr><td>Whole state</td><td>18%, 31%</td><td>-18%, 7%</td></tr>
+            <tr><td>State of the 18 linear layers</td><td>11%, 22%</td><td>-12%, 9%</td></tr>
+            <tr><td>Keys and values, 6 attention layers</td><td>5%, 8%</td><td>-10%, 9%</td></tr>
+          </tbody>
+        </table></div>
+      <p class="body">The share was positive on 8 of 8 passages for every swap in both directions. With the whole swap, the reader's most likely token changed to the writer's most likely token 75 times and away from it 24 times with Base reading, and 114 times against 54 with the post-trained model reading.</p>
+      <p class="body">A reader can also move toward another model simply by becoming less certain. To check for that, I softened the reader's own distribution at each position until it differed from the original by exactly as much as the swap did, then measured the same share. With Base reading, softening moved the reader away from the writer. With the post-trained model reading, softening closed 7% to 9% of the distance. The whole swap and the linear swap beat the softening on 8 of 8 passages in both directions. The attention swap beat it on 8 of 8 with Base reading and on 4 of 8 with the post-trained model reading, so in that one case the movement toward the writer is no more than softening would give.</p>
+    </section>
+    <section class="sec" id="s8">
+      <h2>8. The larger model</h2>
+      <p class="body">Kimi Linear is a much larger hybrid of the same kind: 27 layers, 20 with linear attention and 7 with full attention, published as a Base checkpoint and an Instruct checkpoint. An earlier probe read two passages in both directions, with the same cut and the same 256 scored positions, before I had fixed any rule for reading the results. It ran in bfloat16, and Instruct's weights ran under Base's model code.</p>
+      <p class="body">That probe has no absolute scale. In bfloat16, a checkpoint differs from itself, one pass against a continuation from stored state, by 8.0e-4 to 1.2e-3 nats in median KL, so I read each swap as a multiple of that bfloat16 floor. Qwen3.5 behaves the same way in bfloat16: 2e-4 to 6e-4 nats, with up to 7 top-token changes of 256. That is why the measurements above are in float32.</p>
+      <div class="dtable-wrap"><table class="dtable wrapcells">
+          <thead><tr><th>State taken from the writer</th><th>Median KL as a multiple of the reader's own bfloat16 floor (three of the four readings; the fourth has no floor of its own)</th></tr></thead>
+          <tbody>
+            <tr><td>Whole state</td><td>16.5, 26.9, 26.3</td></tr>
+            <tr><td>State of the 20 linear layers</td><td>14.4, 19.4, 22.1</td></tr>
+            <tr><td>Keys and values, 7 attention layers</td><td>8.8, 8.1, 8.1</td></tr>
+          </tbody>
+        </table></div>
+      <p class="body">In total, the linear layers' state moved predictions 1.6 to 2.7 times as much as the keys and values, in both passages and directions. On Kimi Linear that lead is clear in every reading. On Qwen3.5 it is clear only with the post-trained model reading. Nothing was measured layer for layer on Kimi Linear, and the probe has no reading of the two checkpoints with nothing swapped. The two models also differ in their linear-attention rule, attention layers, size, and training, so the numbers aren't on the same scale, and I draw no joint conclusion about mechanism.</p>
+    </section>
+    <section class="sec" id="s9">
+      <h2>9. What this does not show</h2>
+      <ul class="plist">
+        <li>How often these orders hold. The evidence is eight passages from one corpus file, with both directions on the same text.</li>
+        <li>That the count explains the total; section 5 gives the evidence and its limit.</li>
+        <li>Which weights changed. A swap reads two things together: how far the two checkpoints' states differ, and how strongly the reader responds. I did not separate them.</li>
+        <li>That prefix length is the cause in section 6. A shorter prefix also starts later in the document.</li>
+        <li>Anything about longer prefixes, longer continuations, larger checkpoints of this family, or other models.</li>
+        <li>Anything about speed, memory, or cost. Nothing here measures them.</li>
+        <li>The cause of the bfloat16 difference. I have one observation only: in float32, when the cached prefix was 64, 256, or 512 tokens, the continuation matched the single pass bit for bit at every scored position except the last four, and at 16 and 767 tokens it matched at none. The linear layers compute in chunks of 64 tokens, which would explain it. So would the end of the call: the single pass is fed one more token than the continuation, and four is also the width of the convolution state. I have not separated these.</li>
+      </ul>
+    </section>
+    <section class="sec" id="method">
+      <h2>Method</h2>
+      <ul class="plist">
+        <li>Passages. The first eight documents of a public web-text corpus (FineWeb, 10BT sample, first file) with at least 1,024 tokens; the first 1,024 tokens of each. I fixed that rule before reading any result.</li>
+        <li>Cut. 767 tokens are stored. Tokens 767 to 1022 are fed in one call, and their outputs are scored against tokens 768 to 1023.</li>
+        <li>KL. KL(reference || other), with the reader on its own state as the reference, computed from log-softmax in float64.</li>
+        <li>Conditions. float32, CPU, one thread, and the library's reference implementation of the linear layers.</li>
+        <li>Subsets. Section 5 uses six random draws per rung and averages them within a passage; the three-layer rows use each position in a block six times across the blocks. In section 6, "six linear" is the average of three fixed sets: the linear layer one, two, or three places before each attention layer.</li>
+        <li>Toward the writer. KL from the writer's own continuation to the reader's, before and after the swap. For each passage, the share is the mean reduction over the mean starting value across the 256 positions; the table gives the median over passages. The softening divides the reader's own logits by a temperature above one, set per position to match the swap's KL from the reader's own distribution.</li>
+        <li>Controls. Swapping in the reader's own state, computed a second time, changes no logit. The writer's intact state, fed to the reader, gives the same logits as the whole swap. Zeroing one part of one layer's state changes the output.</li>
+      </ul>
+    </section>
+<!-- POST BODY END -->
+
+  </article>
+</div>
+</main>
+
+<footer class="wrap">
+    <div class="foot">
+      <span>© 2026 Hossain Pazooki · New York</span>
+      <span><a href="https://hossainpazooki.com" target="_blank" rel="noopener">hossainpazooki.com <span class="go">↗</span></a></span>
+    </div>
+  </footer>
+
+<button type="button" class="totop" id="totop" aria-label="Back to top">↑</button>
+
+<script>
+  // Contents scroll-spy
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[data-spy]'));
+    if(!links.length || !('IntersectionObserver' in window)) return;
+    var map = {};
+    links.forEach(function(a){ map[a.getAttribute('data-spy')] = a; });
+    var current = null;
+    function activate(id){
+      if(current === id) return;
+      current = id;
+      links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('data-spy') === id); });
+    }
+    var targets = links.map(function(a){ return document.getElementById(a.getAttribute('data-spy')); }).filter(Boolean);
+    var io = new IntersectionObserver(function(entries){
+      var visible = entries.filter(function(e){ return e.isIntersecting; });
+      if(visible.length){
+        activate(visible[0].target.id);
+      }
+    }, {rootMargin:'-20% 0px -70% 0px', threshold:0});
+    targets.forEach(function(t){ io.observe(t); });
+    activate(targets[0] && targets[0].id);
+  })();
+
+  // Copy buttons
+  (function(){
+    document.querySelectorAll('.copybtn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var el = document.getElementById(btn.getAttribute('data-copy'));
+        if(!el) return;
+        var text = el.textContent;
+        function done(){ btn.textContent = 'copied ✓'; setTimeout(function(){ btn.textContent = 'copy'; }, 1600); }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done, function(){});
+        } else {
+          var r = document.createRange(); r.selectNodeContents(el);
+          var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+          try { document.execCommand('copy'); done(); } catch(e){}
+          s.removeAllRanges();
+        }
+      });
+    });
+  })();
+
+  // Back to top
+  (function(){
+    var b = document.getElementById('totop');
+    if(!b) return;
+    window.addEventListener('scroll', function(){
+      b.classList.toggle('show', window.scrollY > 900);
+    }, {passive:true});
+    b.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+  })();
+
+  // Scroll reveal
+  (function(){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = document.querySelectorAll('.reveal');
+    if(reduce || !('IntersectionObserver' in window)){
+      items.forEach(function(el){ el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:0.08});
+    items.forEach(function(el){ io.observe(el); });
+  })();
+</script>
+
+</body>
+</html>
