@@ -9,8 +9,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=2" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
-<title>Intent Plane — fail-closed authorization for AI agents · CDM · LangChain · MCP</title>
-<meta name="description" content="The intent plane: a fail-closed authorization gate for AI agents that take irreversible actions — with an audit record third parties can re-verify without trusting the gate. Speaks CDM at the edge: a WorkflowStep in, the decision back as a WorkflowStep — plus LangChain and MCP adapters. Not a reporting engine: the kernel knows no domain. One signed object, authority as key possession, fail-closed twice, exactly one durable record per decision." />
+<title>Intent Plane — fail-closed authorization for AI agents · CDM · LangChain</title>
+<meta name="description" content="The intent plane: a fail-closed authorization gate for AI agents that take irreversible actions — with an audit record whose hashes third parties can recompute without trusting the gate. Speaks CDM at the edge: a WorkflowStep in, the decision back as a WorkflowStep — plus a LangChain adapter. Not a reporting engine: the kernel knows no domain. One signed object, authority as key possession, fail-closed twice, exactly one durable approval record per grant." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;500;600&family=Iosevka+Charon+Mono:wght@400&display=swap" rel="stylesheet" />
@@ -130,7 +130,7 @@
   .fwp { display: flex; flex-direction: column; color: var(--text); font-size: 13px; }
   .fwp .d { color: var(--muted); font-size: 12px; }
 
-  /* Nodes and state changes in the two fixed consoles. */
+  /* Nodes and state changes in the fixed console. */
   .runs {
     position: relative; min-width: 0; overflow-wrap: anywhere;
     color: var(--text-2); font-size: 12px; line-height: 1.46;
@@ -142,8 +142,7 @@
   .sl, .ll, .vl, .gstep .t { text-transform: uppercase; letter-spacing: .035em; }
   .sl .h, .run-head .key { color: var(--gold); }
   .sl .h { text-transform: none; }
-  .spec-chip[data-s="on"], .spec-chip[data-s="loop"] { background: var(--gold-wash); border-color: var(--gold-dim); }
-  .spec-chip[data-s="loop"] .sr { color: var(--gold); }
+  .spec-chip[data-s="on"] { background: var(--gold-wash); border-color: var(--gold-dim); }
   .runs-cap, .run-head { padding: 9px 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; }
   .runs-cap { color: var(--text-2); border-bottom: 1px solid var(--line); }
   .run-head { background: var(--panel); color: var(--text); border-bottom: 1px dotted var(--line); }
@@ -170,14 +169,6 @@
   .ledger[data-s="on"] .lv { color: var(--gold); }
   .vchip[data-s="on"] { border-color: var(--ok-dim); background: var(--ok-wash); }
   .vchip[data-s="on"] .vv { color: var(--ok); }
-  .runs-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .runs-grid .run + .run { border-left: 1px solid var(--line); }
-  .runs-grid .run-head { display: block; }
-  .runs-grid .run-head b { display: block; }
-  .loopback { position: absolute; left: -11px; top: 21px; bottom: 22px; width: 9px; border: 1px dashed var(--line); border-right: 0; }
-  .loopback::before { content:"▸"; position: absolute; right: -2px; top: -10px; color: var(--muted); font-family: var(--mono); }
-  .loopback[data-s="on"] { border-color: var(--gold); }
-  .loopback[data-s="on"]::before { color: var(--gold); }
 
   /* The title and the introductory paragraph share the width of the evidence below. */
   .chapter { border-top: 2px solid var(--text); padding-block: 20px clamp(38px,5vw,70px); }
@@ -188,21 +179,20 @@
   h2 { font-size: clamp(28px,2.65vw,38px); font-weight: 400; line-height: 1.13; letter-spacing: -.038em; margin-top: 8px; }
   .opening-row > p { max-width: 64ch; color: var(--text-2); }
   h3, h4, .s-q { font-size: 21px; font-weight: 500; line-height: 1.26; letter-spacing: -.024em; }
-  .cdm-example, .integration, .treasury-case { display: grid; align-items: start; column-gap: clamp(24px,3vw,44px); }
+  .cdm-example, .integration { display: grid; align-items: start; column-gap: clamp(24px,3vw,44px); }
   .cdm-example, .integration { grid-template-columns: minmax(0,2fr) minmax(0,1fr); margin-top: 24px; }
-  .treasury-case { grid-template-columns: minmax(0,.83fr) minmax(0,1.45fr); }
-  .case-list > div, .commitments > div, .adapters article, .integration aside, .payment-notes, .role, .invariants > div { border-top: 1px solid var(--line); padding-top: 12px; }
+  .case-list > div, .commitments > div, .adapters article, .integration aside, .role, .invariants > div { border-top: 1px solid var(--line); padding-top: 12px; }
   .case-list > div + div { margin-top: 15px; }
   .case-list h4, .commitments h4, .invariants h4 { font-size: 19px; }
-  .case-list p, .commitments p, .invariants p, .adapters p, .role, .payment-notes p, .integration aside p {
+  .case-list p, .commitments p, .invariants p, .adapters p, .role, .integration aside p {
     font-size: 15.5px; line-height: 1.56; color: var(--text-2);
   }
-  .case-list p, .commitments p, .invariants p, .payment-notes p, .integration aside p { margin-top: 7px; }
+  .case-list p, .commitments p, .invariants p, .integration aside p { margin-top: 7px; }
   .chapter .note, .chain-note {
     margin-top: 21px; padding-top: 10px; border-top: 1px dashed var(--gold-dim);
     max-width: 82ch; font-size: 14px; line-height: 1.6; color: var(--text-2);
   }
-  .treasury-case + .listing, .drawing-scroll + .listing { margin-top: 22px; }
+  .drawing-scroll + .listing { margin-top: 22px; }
 
   /* These viewports keep the complete, fixed-size drawings reachable on a phone. */
   .drawing-scroll, .listing {
@@ -257,7 +247,7 @@
   .dep, .s-flow, .s-mid-arr { font-size: 12px; color: var(--gold); }
   .dep { margin-top: auto; padding-top: 2px; color: var(--text-2); }
   .integration { margin-top: 27px; }
-  .integration aside, .payment-notes { border-color: var(--gold-dim); }
+  .integration aside { border-color: var(--gold-dim); }
   .roles, .commitments { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 28px; }
   .role { display: flex; flex-direction: column; gap: 9px; }
   .role .s-q { color: var(--text); }
@@ -284,16 +274,14 @@
   @media (max-width: 850px) {
     .hero { grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); gap: 24px; }
     .cdm-example, .integration { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 20px; }
-    .treasury-case { grid-template-columns: minmax(0,.78fr) minmax(0,1.35fr); gap: 20px; }
     .roles, .commitments { gap: 18px; }
-    .runs-grid .gsteps, .runs-grid .run-head { padding-inline: 10px; }
   }
   @media (max-width: 700px) {
-    .hero, .cdm-example, .integration, .treasury-case, .opening-row { grid-template-columns: minmax(0,1fr); }
+    .hero, .cdm-example, .integration, .opening-row { grid-template-columns: minmax(0,1fr); }
     .hero { gap: 24px; }
     .record-panel { grid-template-areas: "note" "console"; }
     .opening-row { gap: 12px; margin-bottom: 20px; }
-    .treasury-case, .cdm-example, .integration { gap: 20px; }
+    .cdm-example, .integration { gap: 20px; }
     .roles, .commitments { grid-template-columns: minmax(0,1fr); gap: 16px; }
     .role .pkg code { display: inline; }
     .s-flow { padding: 0; border: 0; }
@@ -319,9 +307,6 @@
     .runs-cap, .run-head { display: grid; }
   }
   @media (max-width: 460px) {
-    .runs-grid { grid-template-columns: minmax(0,1fr); }
-    .runs-grid .run + .run { border-left: 0; border-top: 1px solid var(--line); }
-    .runs-grid .gsteps, .runs-grid .run-head { padding-inline: 16px; }
   }
 </style>
 <noscript><style>/* All content is visible on initial render. */</style></noscript>
@@ -346,16 +331,17 @@
         <span class="eyebrow"><b>02 · Execution</b> · Intent plane</span>
         <h1>How an agent gets permission to act</h1>
         <p class="lede">Before an AI agent moves money or files a report, it declares what it plans to do. The intent plane is a gate that checks the request against <b>rules a person signed</b>. The action needs the gate's approval.</p>
-        <nav class="page-links" aria-label="On this page"><a href="#cdm">cdm</a><a href="#treasury">treasury</a><a href="#adapters">langchain&nbsp;·&nbsp;mcp</a><a href="#lifecycle">lifecycle</a><a href="#verifier">verifier</a></nav>
-        <p class="refuses"><b>Reasons for refusal.</b> The gate refuses an action repeated under the same key, and any request it cannot check. Missing data, an unsigned or revoked policy, or a policy with no criteria all lead to refusal.</p>
-        <p class="attach"><b>Where the check runs.</b> The platform team adds the gate where agents call tools. Every agent using that integration is gated, unless the operator limits gating to named tools.</p>
+        <nav class="page-links" aria-label="On this page"><a href="#cdm">cdm</a><a href="#adapters">langchain</a><a href="#units">unit&nbsp;records</a><a href="#lifecycle">lifecycle</a><a href="#verifier">verifier</a></nav>
+        <p class="refuses"><b>Reasons for refusal.</b> The gate refuses an action already approved under the same key, and any request it cannot check. Missing data, an unsigned or revoked policy, or a policy with no criteria all lead to refusal.</p>
+        <p class="attach"><b>Where the check runs.</b> The platform team adds the gate where agents call tools. Every agent that calls a wrapped tool goes through the gate. A tool that is not wrapped is not gated.</p>
+        <p class="attach"><b>How far it is built.</b> Signing, both verifiers, the clients and the Python adapters are built at test grade. Separation of roles in deployment and signing of the feed are not built. <a class="btn" href="https://github.com/hossainpazooki/intent-plane#status" target="_blank" rel="noopener">Status in the README ↗</a></p>
       </div>
       <div class="record-panel">
         <div class="decision-note">
           <span class="w">Decision record</span>
-          <p>The gate writes a durable record of each decision, closed by a hash. A third party can later recompute that hash and check that the record is self-consistent.</p>
+          <p>The gate writes a durable record of each decision, closed by a hash. A third party can later recompute that hash from the feed.</p>
         </div>
-        <div class="runs" role="img" aria-label="The gate console: one clean grant, end to end. An intent declares with key K1, citing the signed spec by content address; the spec resolves — its signature verifies and its bytes hash to the claimed address; every criterion passes; the dispatch-edge re-check holds and key K1 is reserved; the terminal is ACHIEVED — exactly one durable, fsynced record, sequence 41. The durable feed below shows the record, and the verifier chip confirms every hash recomputes from the feed alone — without trusting the gate. The refusal side is shown in the treasury section below.">
+        <div class="runs" role="img" aria-label="The gate console: one clean grant, end to end. A request is received with key K1, citing the signed spec by content address; the spec resolves — its signature verifies and its bytes hash to the claimed address; every criterion passes; the dispatch-edge re-check holds and key K1 is reserved; the terminal is ACHIEVED — exactly one durable, fsynced record, sequence 41. The durable feed below shows the record, and the verifier chip confirms every hash recomputes from the feed alone — without trusting the gate. A refusal is shown in the CDM diagram below.">
         <div class="spec-chip" data-s="idle" id="cspec" aria-hidden="true">
           <span class="sl">signed intentspec · <span class="h" id="cspec-h">c7a36959…dc51</span></span>
           <span class="sr" id="cspec-s">attested · published in the store</span>
@@ -364,7 +350,7 @@
         <div class="run" aria-hidden="true">
           <div class="run-head" id="chead">intent 7f3a…<b>cites spec c7a36959… · <span class="key">key K1</span></b></div>
           <div class="gsteps">
-            <div class="gstep" data-s="idle" id="c1"><span class="d"></span><span class="t">declared</span><span class="s">key K1 present · spec cited by content address</span></div>
+            <div class="gstep" data-s="idle" id="c1"><span class="d"></span><span class="t">request received</span><span class="s">key K1 present · spec cited by content address</span></div>
             <div class="gstep" data-s="idle" id="c2"><span class="d"></span><span class="t">spec resolved</span><span class="s">signature verifies · bytes hash to the address</span></div>
             <div class="gstep" data-s="idle" id="c3"><span class="d"></span><span class="t">verifying</span><span class="s">every criterion pass · none unevaluable</span></div>
             <div class="gstep" data-s="idle" id="c4"><span class="d"></span><span class="t">dispatch edge</span><span class="s">volatile + revocation re-check holds · key K1 reserved</span></div>
@@ -383,10 +369,9 @@
       </div>
     </div>
     <div class="hero-foot">
-      <div class="fwpills" role="list" aria-label="Adapters that ship pre-wired: a CDM reporting bridge, stdlib only; LangChain, on langchain-core; and FastMCP for MCP servers, probed against version 3.4.7.">
+      <div class="fwpills" role="list" aria-label="Adapters that ship pre-wired: a CDM reporting bridge, stdlib only; and LangChain, on langchain-core.">
           <span class="fwp" role="listitem">cdm<span class="d">reporting · stdlib</span></span>
           <span class="fwp" role="listitem">langchain<span class="d">langchain-core</span></span>
-          <span class="fwp" role="listitem">fastmcp<span class="d">mcp · 3.4.7</span></span>
         </div>
       <div class="links"><a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane" target="_blank" rel="noopener">intent-plane ↗</a></div>
     </div>
@@ -398,7 +383,7 @@
       <p>A reporting system passes a <code>WorkflowStep</code> to <code>gate_cdm_event</code> as a Python dictionary. The bridge asks the gate for permission to submit. It returns a step in the same format: on approval, a step naming the trade and a date; on <code>IntentRefused</code>, which a gate refusal or an error or redirect status can produce, a rejected step with the class and any reason. Other errors are raised, such as a refusal before declaring or a failed connection while declaring.</p>
     </div>
     <div class="drawing-scroll" role="region" aria-label="CDM submission diagram" tabindex="0">
-      <div class="viz" role="img" aria-label="CDM in, CDM out — animated in two passes. Pass one, a clean submission: a CDM WorkflowStep, a plain dict in the 7.1.0 JSON shape, enters the bridge; its report identity is derived — what it is, never what it says — and declared to the gate; the gate grants, and a WorkflowStep comes back carrying ACHIEVED with its business event; the submit ran once. Pass two, the same identity with changed bytes: the same report derives the same key; the gate refuses — already reserved — and the WorkflowStep comes back carrying the refusal and its reason; the submit never ran. The bridge imports no CDM package; the kernel underneath knows no finance.">
+      <div class="viz" role="img" aria-label="CDM in, CDM out — animated in two passes. Pass one, a clean submission: a CDM WorkflowStep, a plain dict in the 7.1.0 JSON shape, enters the bridge; its report identity is derived — what it is, never what it says — and declared to the gate; the gate grants, and a WorkflowStep comes back with a businessEvent; the submit ran once. Pass two, the same identity with changed bytes: the same report derives the same key; the gate refuses — already reserved — and the WorkflowStep comes back carrying the refusal and its reason; the submit never ran. The bridge imports no CDM package; the kernel underneath knows no finance.">
         <div class="viz-bar"><span id="cv-cap">cdm in — cdm out</span><span>the bridge lives at the edge</span></div>
         <div class="viz-body" aria-hidden="true">
           <svg viewBox="0 16 880 130" xmlns="http://www.w3.org/2000/svg" id="cv-svg">
@@ -429,8 +414,8 @@
             <g class="cv-stage on" id="cv-s4">
               <rect class="vz-blue" x="688" y="28" width="176" height="64" rx="8"/>
               <text class="vz-t vz-tb" x="700" y="49">WorkflowStep back</text>
-              <text class="vz-s" x="700" y="66" id="cv-b4a">ACHIEVED + event</text>
-              <text class="vz-s" x="700" y="81" id="cv-b4b">or refusal + reason</text>
+              <text class="vz-s" x="700" y="66" id="cv-b4a">with a businessEvent</text>
+              <text class="vz-s" x="700" y="81" id="cv-b4b">or rejected + class</text>
             </g>
             <text class="vz-lab" x="16" y="132">the bridge imports no CDM package — dicts in, dicts out; the kernel underneath knows no finance</text>
           </svg>
@@ -438,7 +423,7 @@
       </div>
     </div>
     <div class="cdm-example">
-      <div class="listing" role="region" aria-label="CDM submission example" tabindex="0"><div class="install" role="img" aria-label="One call, for a CDM desk. Import gate_cdm_event from cdm_adapter — stdlib only, importing no CDM package. Call it with one CDM WorkflowStep, a plain dict in the 7.1.0 JSON shape; your submit callable, which runs only on a grant; the client; your reporting entity and rule set; optionally your Qualify dispatch as the qualifier — a step whose declared intent mismatches what its instruction qualifies as declares nothing; the intent spec hash, scope, run id, and a UTC timestamp. The return value is a WorkflowStep: ACHIEVED with its business event, or the refusal with its reason.">
+      <div class="listing" role="region" aria-label="CDM submission example" tabindex="0"><div class="install" role="img" aria-label="One call, for a CDM desk. Import gate_cdm_event from cdm_adapter — stdlib only, importing no CDM package. Call it with one CDM WorkflowStep, a plain dict in the 7.1.0 JSON shape; your submit callable, which runs only on a grant; the client; your reporting entity and rule set; optionally your Qualify dispatch as the qualifier — a step whose declared intent mismatches what its instruction qualifies as declares nothing; the intent spec hash, scope, run id, and a UTC timestamp. The return value is a WorkflowStep: with a businessEvent on approval, or rejected, with the class and any reason.">
         <div class="install-bar"><span>one call, for a CDM desk</span><span>stdlib only · vendor the tree</span></div>
         <div class="install-body" aria-hidden="true">
 <span class="k">from</span> cdm_adapter <span class="k">import</span> gate_cdm_event <span class="c">&nbsp;&nbsp;# imports no CDM package</span><br />
@@ -450,79 +435,17 @@ step_out = <span class="g">gate_cdm_event</span>(<br />
 &nbsp;&nbsp;&nbsp;&nbsp;qualifier=qualify, <span class="c">&nbsp;&nbsp;# your Qualify_* dispatch — a mismatched intent declares nothing</span><br />
 &nbsp;&nbsp;&nbsp;&nbsp;intent_spec_hash=SPEC, scope=<span class="b">"per-actor"</span>, run_id=run_id, timestamp_utc=now)<br />
 <br />
-<span class="c"># step_out is a WorkflowStep: ACHIEVED with its business event — or the refusal, with its reason</span>
+<span class="c"># step_out: a WorkflowStep with a businessEvent — or rejected, with the class and any reason</span>
         </div>
       </div></div>
       <div class="case-list">
-        <div><h4>Report identity</h4> <p>The report's identity is its reporting entity, trade, action type and rule set, the entity it is reported for in delegated reporting, and any date or event reference its action type requires. Within the same scope and agent run, a second valuation for the same trade on the same day is refused even if the amount changes. The gate never reads the report.</p></div>
+        <div><h4>Report identity</h4> <p>The report's identity is its reporting entity, trade, action type and rule set, and any date or event reference its action type requires. Within the same scope and agent run, once a valuation for a trade and day is approved, a second with the same identity is refused even if the amount changes. The caller has to name the action a valuation: by default a CDM <code>New</code> step counts as a new trade, and that key holds no date. The gate never reads the report.</p></div>
         <div><h4>Declared action</h4> <p>A desk can supply its own function to identify the action in an instruction. If the result differs from what the step says it will do, the bridge stops before declaring it.</p></div>
-        <div><h4>Package requirements</h4> <p>The bridge uses only the Python standard library. A test that would check the returned step with <code>finos-cdm</code> is skipped today, so the step's format is checked only against the repository's contract.</p></div>
+        <div><h4>Package requirements</h4> <p>The bridge uses only the Python standard library. The two tests that would check the returned step with <code>finos-cdm</code> are skipped: the package could not build such a step when last tried, on 3 November 2026. The step's format is checked only against the repository's contract.</p></div>
       </div>
     </div>
     <p class="note">The action table reflects the author's reading of EMIR Refit. Its meanings still need to be checked against the current ESMA validation rules. The bridge preserves letter case in identity fields. Operators must normalize case before submission: the same identifier in upper and lower case derives different keys, and both reports can be submitted.</p>
-    <div class="links"><a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/blob/main/declarant/pydeclarant/cdm_adapter.py" target="_blank" rel="noopener">the bridge — cdm_adapter.py ↗</a> <a class="btn btn-ghost" href="#treasury">Proof on payments →</a></div>
-  </section>
-
-  <section id="treasury" class="chapter">
-    <div class="opening-row">
-      <div><span class="eyebrow">Treasury demonstration</span> <h2>When a payment can settle</h2></div>
-      <p>In this local demonstration, a signed policy sets a minimum balance and a minimum exchange rate. An agent requests a payment and identifies the policy. The gate checks the limits in the signed copy. Settlement waits for an <code>ACHIEVED</code> record.</p>
-    </div>
-    <div class="treasury-case">
-      <div class="payment-notes">
-        <h3>How the gate refuses a repeat payment</h3>
-        <p class="tp">The gate reserves the payment's key just before approval. A settlement consumer in another repository keys its ledger on the same key. A later request that reuses the key fails at dispatch once its other checks pass, unless it is a shadow run, which is only recorded.</p>
-        <p class="note"><b>External score.</b> A test reads TypeSafe AI's recorded probability for a CDM step. The signed policy sets the threshold at 0.7. If the judge is unreachable, the gate refuses. The decision record omits the probability.</p>
-        <p class="note"><b>Running the example.</b> The quickstart in the repository starts the gate and scorer, then runs the checks. On 2026-11-10, all 17 passed on Linux/WSL. On Windows, 16 passed and 1 was skipped.</p>
-      </div>
-      <div class="runs" role="img" aria-label="The treasury worked example. At the top, the signed policy: IntentSpec c7a36959, published in the ATLAS registry. Two runs pass through the gate under it, side by side. Run 1, a treasury payment, passes declaration, verification, and the dispatch-edge re-check, reserves its idempotency key, and reaches the single durable ACHIEVED record. Run 2, a near-duplicate with the same key and one changed field, passes verification but collides on the reserved key at the dispatch edge and ends FAILED_AT_DISPATCH. The durable feed below shows one ACHIEVED record — the payment ran exactly once — and a return rail carries the settlement's trace hashes back up to the signed policy chip: the loop closes on the exact policy that authorized the run.">
-          <div class="spec-chip" data-s="idle" id="spec" aria-hidden="true">
-            <span class="sl">signed intentspec · <span class="h">c7a36959…dc51</span></span>
-            <span class="sr" id="spec-s">atlas registry · published</span>
-          </div>
-          <div class="loopback" data-s="idle" id="loopback" aria-hidden="true"></div>
-          <div class="runs-cap" aria-hidden="true"><span>worked example · treasury payment · class 1</span><span>spec re-verified per run · fail-closed</span></div>
-          <div class="runs-grid" aria-hidden="true">
-            <div class="run">
-              <div class="run-head">run 1 · the payment<b>intent 7f3a… · <span class="key">key K</span></b></div>
-              <div class="gsteps">
-                <div class="gstep" data-s="idle" id="a1"><span class="d"></span><span class="t">declared</span><span class="s">key present</span></div>
-                <div class="gstep" data-s="idle" id="a2"><span class="d"></span><span class="t">verifying</span><span class="s">criteria pass · none unevaluable</span></div>
-                <div class="gstep" data-s="idle" id="a3"><span class="d"></span><span class="t">dispatch edge</span><span class="s">volatile re-check holds</span></div>
-                <div class="gstep" data-s="idle" id="a4"><span class="d"></span><span class="t">key K reserved</span><span class="s">first reservation</span></div>
-                <div class="gstep" data-s="idle" id="a5"><span class="d"></span><span class="t">achieved</span><span class="s">one durable record · fsync</span></div>
-              </div>
-            </div>
-            <div class="run dup">
-              <div class="run-head">run 2 · near-duplicate<b>intent 9c1e… · <span class="key">same key K</span></b></div>
-              <div class="gsteps">
-                <div class="gstep" data-s="idle" id="b1"><span class="d"></span><span class="t">declared</span><span class="s">same key · one field changed</span></div>
-                <div class="gstep" data-s="idle" id="b2"><span class="d"></span><span class="t">verifying</span><span class="s">criteria pass — validity isn't the question</span></div>
-                <div class="gstep" data-s="idle" id="b3"><span class="d"></span><span class="t">dispatch edge</span><span class="s">key K already reserved</span></div>
-                <div class="gstep" data-s="idle" id="b4"><span class="d"></span><span class="t">failed_at_dispatch</span><span class="s">refused · no record written</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="ledger" data-s="idle" id="ledger" aria-hidden="true">
-            <span class="ll">durable feed — what downstream observes</span>
-            <span class="lv" id="ledger-v">awaiting records…</span>
-          </div>
-        </div>
-    </div>
-    <div class="listing" role="region" aria-label="Treasury quickstart output" tabindex="0"><div class="install" role="img" aria-label="The live demonstration, one command: intent-plane's quickstart runs keygen, attestation, publish, an authorization against the signed spec, an idempotency collision, a refusal of an unattested hash, a revocation whose reason surfaces, declarations through both SDK languages, a gated LangChain tool, a gated MCP server, a gated MCP proxy fronting a server the operator does not own, a live reporting-adapter submission refused for a same-identity retry and for an unresolved human-judgment obligation, a CDM step scored by an external judge (TypeSafe AI's System One, model jev-1.14.0, replayed from a committed recording), a rule-artifact citation verified against the authoring plane (Linux/WSL; skipped visibly on Windows), a scorer outage that makes the plane deny, and a final recompute of the whole live feed by both verifier twins — expected final line: RESULT: 17 of 17 probes passed on Linux/WSL, 16 of 16 with 1 skipped on Windows.">
-        <div class="install-bar"><span>the whole plane, live — one command in intent-plane</span><span>self-asserting</span></div>
-        <div class="install-body" aria-hidden="true">
-<span class="p">$</span> treasury/quickstart.sh <span class="c"># or quickstart.ps1 — real gate, real scorer, live feed</span><br />
-<span class="c">→</span> keygen → attest → publish → <span class="k">authorize</span> → <span class="r">collide on the key</span> → <span class="r">refuse an unattested hash</span><br />
-<span class="c">→</span> <span class="r">revoke — the reason surfaces</span> → <span class="k">declare through both SDKs</span> <span class="c">(PROCEED · ALREADY_RESERVED)</span><br />
-<span class="c">→</span> <span class="k">gate a LangChain tool · an MCP server · a gated proxy</span> <span class="c">(each consequence fires once)</span><br />
-<span class="c">→</span> <span class="k">submit a report</span> → <span class="r">same identity, new bytes — refused</span> → <span class="r">unresolved human judgment — refused</span><br />
-<span class="c">→</span> <span class="k">score a CDM step with an external judge</span> <span class="c">(grant · low score · outage · human judgment)</span> → <span class="k">cite a rule artifact by hash</span> <span class="c">(Linux/WSL)</span><br />
-<span class="c">→</span> <span class="r">kill the scorer — the plane denies</span> → <span class="b">verifier twins re-derive the live feed, byte-compared</span><br />
-<span class="c">→</span> RESULT: <span class="g">17/17 probes passed</span> <span class="c"># 16/16, 1 skipped, on Windows</span>
-        </div>
-      </div></div>
-    <div class="links"><a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane" target="_blank" rel="noopener">intent-plane — the SDK ↗</a> <a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/tree/main/treasury" target="_blank" rel="noopener">intent-plane/treasury — the reference application ↗</a></div>
+    <div class="links"><a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/blob/main/declarant/pydeclarant/cdm_adapter.py" target="_blank" rel="noopener">the bridge — cdm_adapter.py ↗</a></div>
   </section>
 
   <section id="adapters" class="chapter">
@@ -531,42 +454,31 @@ step_out = <span class="g">gate_cdm_event</span>(<br />
       <p>The adapter asks the gate for a decision before a gated tool or submission runs. A gated call proceeds only on a fresh, synchronous grant from the gate.</p>
     </div>
     <div class="adapters">
-      <article><div class="fw">LangChain</div> <h3>Wrap a tool</h3> <div class="sig">gated = <span class="fn">gate_tool</span>(my_tool, client, …)</div> <p>Before declaring a call, the wrapper encodes its named arguments with Python's json module to derive the action's key; a date argument raises an error there, and nothing is declared. Positional input also raises an error before any declaration. Asynchronous calls take the same path.</p> <div class="dep">Requires <code>langchain-core</code></div></article>
-      <article><div class="fw">MCP · server you own</div> <h3>Attach middleware to the server</h3> <div class="sig">server.add_middleware(<br />&nbsp;&nbsp;<span class="fn">IntentGateMiddleware</span>(client, …))</div> <p>The middleware checks every tool by default. Supply a list of tool names to check only those tools. Calls to the others go through directly.</p> <div class="dep">Requires <code>fastmcp</code> · tested on 3.4.7</div></article>
-      <article><div class="fw">MCP · external server</div> <h3>Put a proxy in front</h3> <div class="sig">gated = <span class="fn">gated_proxy</span>(backend, client, …)</div> <p>The proxy receives the call before it reaches the server. A refused call stops there. The server owner can leave the tool as it is.</p> <div class="dep">Requires <code>fastmcp</code></div></article>
+      <article><div class="fw">LangChain</div> <h3>Wrap a tool</h3> <div class="sig">gated = <span class="fn">gate_tool</span>(my_tool, client, …)</div> <p>The wrapper runs the tool once, with the arguments it checked and used to derive the action's key. It refuses a tool without a pydantic argument schema. It also refuses a call that leaves out a default which may be new each time, where it can tell. Nothing is declared in either case. An asynchronous call runs the tool's synchronous body too.</p> <p>One action can still make two keys, and can then run twice: an argument typed <code>Any</code>, given once as <code>500</code> and once as <code>500.0</code>, is one such case. Section 2.7 of <code>CONTRACT.md</code> lists the cases found so far.</p> <div class="dep">Requires <code>langchain-core</code></div></article>
       <article><div class="fw">Regulatory reporting</div> <h3>Check a submission</h3> <div class="sig">done = <span class="fn">gate_submission</span>(identity, submit, …)</div> <p>The adapter identifies the report from its regulatory fields. It calls the supplied submission function only when the gate returns a fresh approval.</p> <div class="dep">Python standard library</div></article>
     </div>
     <div class="integration">
-      <div class="listing" role="region" aria-label="Adapter call examples" tabindex="0"><div class="install" role="img" aria-label="The four integrations in one Python snippet. Import gate_tool from langchain_adapter, which needs langchain-core; IntentGateMiddleware and gated_proxy from mcp_adapter, which needs fastmcp; and ReportIdentity and gate_submission from reporting_adapter, stdlib only. Construct a Client pointed at the gate, bounded at 30 seconds per call by default. Path a: gated equals gate_tool of my_tool and the client, with the intent spec hash, a scope, and a run id. Path b: server.add_middleware of IntentGateMiddleware with the same three arguments. Path c: gated equals gated_proxy of the backend and the client, with the same three arguments. Path d: done equals gate_submission of a ReportIdentity — reporting entity, UTI, action type VALU, rule set, as-of date — a submit callable, and the client. In every path the tool body runs only on a fresh synchronous Proceed.">
-        <div class="install-bar"><span>the whole integration — four paths, one discipline</span><span>declarant/pydeclarant/</span></div>
+      <div class="listing" role="region" aria-label="Adapter call examples" tabindex="0"><div class="install" role="img" aria-label="The two integrations in one Python snippet. Import gate_tool from langchain_adapter, which needs langchain-core; and ReportIdentity and gate_submission from reporting_adapter, stdlib only. Construct a Client pointed at the gate, bounded by default at 30 seconds on each wait. Path a: gated equals gate_tool of my_tool and the client, with the intent spec hash, a scope, and a run id. Path b: done equals gate_submission of a ReportIdentity — reporting entity, UTI, action type VALU, rule set, as-of date — a submit callable, and the client. In both paths the tool or the submission runs only on a fresh synchronous Proceed.">
+        <div class="install-bar"><span>the whole integration — two paths, one discipline</span><span>declarant/pydeclarant/</span></div>
         <div class="install-body" aria-hidden="true">
 <span class="k">from</span> client <span class="k">import</span> Client<br />
 <span class="k">from</span> langchain_adapter <span class="k">import</span> gate_tool <span class="c">&nbsp;&nbsp;&nbsp;# needs langchain-core</span><br />
-<span class="k">from</span> mcp_adapter <span class="k">import</span> IntentGateMiddleware, gated_proxy <span class="c">&nbsp;&nbsp;# needs fastmcp</span><br />
 <span class="k">from</span> reporting_adapter <span class="k">import</span> ReportIdentity, gate_submission <span class="c">&nbsp;&nbsp;# stdlib only</span><br />
 <br />
-client = Client(<span class="b">"http://127.0.0.1:8080"</span>) <span class="c">&nbsp;&nbsp;# bounded — 30s per call, by default</span><br />
+client = Client(<span class="b">"http://127.0.0.1:8080"</span>) <span class="c">&nbsp;&nbsp;# bounded by default — 30s on each wait</span><br />
 <br />
 <span class="c"># (a) a LangChain tool — one call</span><br />
 gated = <span class="g">gate_tool</span>(my_tool, client,<br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;intent_spec_hash=SPEC_HASH, scope=<span class="b">"per-actor"</span>, run_id=run_id)<br />
 <br />
-<span class="c"># (b) an MCP server you OWN — attach the middleware</span><br />
-server.add_middleware(<span class="g">IntentGateMiddleware</span>(<br />
-&nbsp;&nbsp;&nbsp;&nbsp;client, intent_spec_hash=SPEC_HASH, scope=<span class="b">"per-actor"</span>, run_id=run_id))<br />
-<br />
-<span class="c"># (c) an MCP server you do NOT own — front it, unchanged</span><br />
-gated = <span class="g">gated_proxy</span>(backend, client,<br />
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;intent_spec_hash=SPEC_HASH, scope=<span class="b">"per-actor"</span>, run_id=run_id)<br />
-<br />
-<span class="c"># (d) a regulatory-report submission — the plane never sees the report</span><br />
+<span class="c"># (b) a regulatory-report submission — the plane never sees the report</span><br />
 done = <span class="g">gate_submission</span>(<span class="g">ReportIdentity</span>(reporting_entity=LEI, uti=uti, action_type=<span class="b">"VALU"</span>,<br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rule_set=RULES, as_of=<span class="b">"2026-08-21"</span>),<br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lambda: tr.submit(xml), client,<br />
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;intent_spec_hash=SPECS, scope=<span class="b">"per-actor"</span>, run_id=run_id)
         </div>
       </div></div>
-      <aside><span class="f-label">Refusal messages</span> <p>When the gate refuses, LangChain and <code>gate_submission</code> callers receive <code>IntentRefused</code>, an MCP caller receives a <code>ToolError</code> with the same classification, and the CDM bridge returns a rejected step. Calls refused before reaching the gate, such as calls that cannot be keyed, end in an error without a refusal classification, as does a failed connection while declaring.</p> <p class="note"><b>Installation.</b> Copy the whole <code>pydeclarant</code> tree from the repository. Go and Python clients can also send requests directly to the gate.</p></aside>
+      <aside><span class="f-label">Refusal messages</span> <p>When the gate refuses, LangChain and <code>gate_submission</code> callers receive <code>IntentRefused</code>, and the CDM bridge returns a rejected step. Calls refused before reaching the gate, such as calls that cannot be keyed, end in an error without a refusal classification, as does a failed connection while declaring.</p> <p class="note"><b>Installation.</b> Copy the whole <code>pydeclarant</code> tree from the repository. Go and Python clients can also send requests directly to the gate.</p></aside>
     </div>
     <div class="links"><a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/blob/main/docs/integration.md" target="_blank" rel="noopener">docs/integration.md — the embedding guide ↗</a> <a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/tree/main/declarant/pydeclarant" target="_blank" rel="noopener">declarant/pydeclarant/ ↗</a></div>
   </section>
@@ -579,9 +491,9 @@ done = <span class="g">gate_submission</span>(<span class="g">ReportIdentity</sp
     <div class="roles">
       <div class="role"><div class="s-kicker">Platform team</div> <p class="s-q">Add the check where agents call tools.</p> <div class="pkg"><code>declarant/</code> prepares requests, derives a key from each action and classifies the outcome.</div> <div class="s-flow">Send the request and await the decision</div></div>
       <div class="role gate-role"><div class="s-kicker">Authorization gate</div> <div class="gatechip">The gate evaluates the request under the signed policy.</div> <div class="s-mid-arr">↓ Each decision's events, the last one hashed</div> <div class="feedchip">The gate appends a record to the feed for an approval, a shadow decision or a refusal.</div> <div class="s-flow">Consumers poll the feed</div></div>
-      <div class="role"><div class="s-kicker">Audit team</div> <p class="s-q">Recompute each decision's closing hash without trusting the gate.</p> <div class="pkg"><code>verifier/</code> provides Go and Python tools that check each record using the feed alone.</div> <div class="s-flow">Read the feed independently</div></div>
+      <div class="role"><div class="s-kicker">Audit team</div> <p class="s-q">Recompute each decision's closing hash without trusting the gate.</p> <div class="pkg"><code>verifier/</code> provides Go and Python tools that check each decision's records using the feed alone.</div> <div class="s-flow">Read the feed independently</div></div>
     </div>
-    <p class="note">The gate, the plane table, the client, the verifier and the treasury demonstration are developed in the same repository.</p>
+    <p class="note">The gate, the plane table, the client and the verifier are developed in the same repository.</p>
   </section>
 
   <section id="commitments" class="chapter">
@@ -603,24 +515,38 @@ done = <span class="g">gate_submission</span>(<span class="g">ReportIdentity</sp
       <span class="ch-arr" aria-hidden="true">→</span>
       <div><div class="cn-t">Authorization gate</div> <div class="cn-s">Checks the signature and applies the exact rules that were signed.</div></div>
     </div>
-    <p class="chain-note"><b>Revocation.</b> A withdrawal takes effect only if a key the gate trusts signs it, and any trusted key can withdraw any policy. The gate checks for withdrawal when the request arrives and again just before dispatch. The refusal records the withdrawal's reference when the signer gives one.</p>
+    <p class="chain-note"><b>Revocation.</b> A withdrawal must be signed by a key the gate trusts, and any trusted key can withdraw any policy. There is one exception: if the gate finds a withdrawal file that it cannot read or parse, it treats the policy as withdrawn. The gate checks for withdrawal when the request arrives and again just before dispatch. The refusal records the withdrawal's reference when the signer gives one.</p>
+  </section>
+
+  <section id="units" class="chapter">
+    <div class="opening-row">
+      <div><span class="eyebrow">Unit records</span> <h2>Which key answers for a policy</h2></div>
+      <p>A policy can name a unit, which is a name and a version. It then takes effect only from the gate's store, under a signed record that names the key that answers for the unit and lists the policy. Unit records are built at test grade.</p>
+    </div>
+    <div class="commitments">
+      <div><h4>The record</h4> <p>The first trusted key to file a record for a unit and version is its owner. The store has no call that changes or removes a record. Someone with write access to the store's folder still can.</p></div>
+      <div><h4>Stopping a unit</h4> <p>The owner runs one command. It puts the owner's signed withdrawal on the listed policies, one after another, and succeeds only when every one of them carries it. An approval already given is not recalled. Another trusted key can later replace a withdrawal, and a gate that does not hold that key then accepts the policy again.</p></div>
+      <div><h4>Tracing an approval</h4> <p>A read-only command goes from an approved CDM step to the unit its policy names. The record it finds is the one that stands when the command runs, not one fixed when the action was approved.</p></div>
+    </div>
+    <p class="note">The keys are test keys, and a record does not show who holds one. The idea of a unit, and of naming who answers for it, is from <i>The Unit of Governance: Mapping Accountability for Agentic AI</i> (World Economic Forum, December 2026, p. 5). No conformance with it is claimed. The repository lists the limits found so far.</p>
+    <div class="links"><a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/blob/main/CONTRACT.md" target="_blank" rel="noopener">CONTRACT.md — the rule and its limits ↗</a> <a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/blob/main/docs/unit-record-probes.md" target="_blank" rel="noopener">docs/unit-record-probes.md ↗</a></div>
   </section>
 
   <section id="lifecycle" class="chapter">
     <div class="opening-row">
       <div><span class="eyebrow">Decision flow</span> <h2>How a request ends</h2></div>
-      <p>A missing key or an unsigned policy stops the request before scoring. A shadow run records the scores without authorizing the action. A last-minute change to a fact, a revoked policy or a duplicate key can still prevent approval. A consumer settles only after it reads an <code>ACHIEVED</code> record.</p>
+      <p>A missing key or an unsigned policy stops the request before scoring. A shadow run records the scores without authorizing the action. A last-minute change to a fact, a revoked policy or a duplicate key can still prevent approval. A consumer of the feed settles only after it reads an <code>ACHIEVED</code> record; the adapters act on the gate's direct answer. An approval says that the action was allowed, not that it ran.</p>
     </div>
-    <div class="drawing-scroll" role="region" aria-label="Decision flow diagram" tabindex="0"><div class="viz" role="img" aria-label="The state machine, drawn. Four working states run left to right: DECLARED, key and spec hash bind; RESOLVING, the signature verifies; ACTIVE, admitted; VERIFYING, tri-state scoring; then the dispatch edge, which re-checks volatile facts and reserves the key. Four terminals sit below: FAILED, anything unevaluable at any step, reached from a door refusal at DECLARED or from scoring; SHADOW_RECORDED, fully scored and recorded but not authorized; ACHIEVED, the one durable record, reached from the dispatch edge when the key is reserved; FAILED_AT_DISPATCH, drift, a tombstone, or a duplicate key at the edge. No terminal is unsafe.">
+    <div class="drawing-scroll" role="region" aria-label="Decision flow diagram" tabindex="0"><div class="viz" role="img" aria-label="The state machine, drawn. Four working states run left to right: DECLARED, where the key, the signature and any withdrawal are checked; RESOLVING, the policy is accepted; ACTIVE, admitted; VERIFYING, tri-state scoring; then the dispatch edge, which re-checks volatile facts and withdrawal and reserves the key. Four terminals sit below: FAILED, a failed check, a policy already withdrawn, or anything unevaluable before the last re-check, reached from a door refusal at DECLARED or from scoring; SHADOW_RECORDED, fully scored and recorded but not authorized; ACHIEVED, the one durable record, reached from the dispatch edge when the key is reserved; FAILED_AT_DISPATCH, drift, a check that cannot be made, a withdrawal, or a duplicate key at the edge. No terminal is unsafe.">
         <div class="viz-bar"><span>the state machine, drawn</span><span>terminals below the line — none unsafe</span></div>
         <div class="viz-body" aria-hidden="true">
           <svg viewBox="0 16 900 246" xmlns="http://www.w3.org/2000/svg">
             <rect class="vz-node" x="16" y="28" width="124" height="46" rx="8"/>
             <text class="vz-t" x="28" y="48">DECLARED</text>
-            <text class="vz-s" x="28" y="64">key + spec hash</text>
+            <text class="vz-s" x="28" y="64">the door checks</text>
             <rect class="vz-node" x="172" y="28" width="128" height="46" rx="8"/>
             <text class="vz-t" x="184" y="48">RESOLVING</text>
-            <text class="vz-s" x="184" y="64">signature verifies</text>
+            <text class="vz-s" x="184" y="64">policy accepted</text>
             <rect class="vz-node" x="332" y="28" width="100" height="46" rx="8"/>
             <text class="vz-t" x="344" y="48">ACTIVE</text>
             <text class="vz-s" x="344" y="64">admitted</text>
@@ -651,7 +577,7 @@ done = <span class="g">gate_submission</span>(<span class="g">ReportIdentity</sp
 
             <rect class="vz-red" x="118" y="178" width="176" height="50" rx="8"/>
             <text class="vz-t vz-tr" x="130" y="199">FAILED</text>
-            <text class="vz-s" x="130" y="216">unevaluable — any step</text>
+            <text class="vz-s" x="130" y="216">fail · unevaluable · revoked</text>
             <rect class="vz-blue" x="330" y="178" width="196" height="50" rx="8"/>
             <text class="vz-t vz-tb" x="342" y="199">SHADOW_RECORDED</text>
             <text class="vz-s" x="342" y="216">recorded, not authorized</text>
@@ -666,15 +592,15 @@ done = <span class="g">gate_submission</span>(<span class="g">ReportIdentity</sp
           </svg>
         </div>
       </div></div>
-    <div class="listing" role="region" aria-label="Example approval record" tabindex="0"><div class="install" role="img" aria-label="The ACHIEVED trace record — the contract's exact field set: intent id, idempotency key, rule artifact hash, intent spec hash, trajectory hash, and the feed sequence number. The intent spec hash points back to the signed policy; the trajectory hash replays the authorization byte-identically; the idempotency key is the reservation that makes a duplicate impossible.">
-        <div class="install-bar"><span>the ACHIEVED trace record — what closes the loop</span><span>field set verbatim · values illustrative</span></div>
+    <div class="listing" role="region" aria-label="Example approval record" tabindex="0"><div class="install" role="img" aria-label="The trace fields of an ACHIEVED record, which outside readers use: intent id, idempotency key, rule artifact hash, intent spec hash, trajectory hash, and the feed sequence number. The intent spec hash points back to the signed policy; the trajectory hash is a hash of the decision's events; the rule artifact hash is passed by the caller and not checked by the gate; the idempotency key is the reservation, and a key is granted at most once.">
+        <div class="install-bar"><span>the trace fields of an ACHIEVED record</span><span>names verbatim · values illustrative</span></div>
         <div class="install-body" aria-hidden="true">
 ACHIEVED {<br />
 &nbsp;&nbsp;intent_id: <span class="g">"7f3a…"</span>,<br />
-&nbsp;&nbsp;idempotency_key: <span class="g">"pay-2026-07-042"</span>, <span class="c">// the reservation — a duplicate is impossible</span><br />
-&nbsp;&nbsp;rule_artifact_hash: <span class="k">"…"</span>, <span class="c">// the rule pack in force</span><br />
+&nbsp;&nbsp;idempotency_key: <span class="g">"pay-2026-07-042"</span>, <span class="c">// the reservation — a key is granted at most once</span><br />
+&nbsp;&nbsp;rule_artifact_hash: <span class="k">"…"</span>, <span class="c">// passed by the caller — the gate does not check it</span><br />
 &nbsp;&nbsp;intent_spec_hash: <span class="k">"c7a36959…dc51"</span>, <span class="c">// ⟲ the signed policy that authorized this run</span><br />
-&nbsp;&nbsp;trajectory_hash: <span class="k">"…"</span>, <span class="c">// byte-identical replay of the decision itself</span><br />
+&nbsp;&nbsp;trajectory_hash: <span class="k">"…"</span>, <span class="c">// a hash of this decision's events</span><br />
 &nbsp;&nbsp;seq: 41 <span class="c">// global cursor in the durable feed</span><br />
 }
         </div>
@@ -690,7 +616,7 @@ ACHIEVED {<br />
       <div><h4><span class="ordinal">01</span> Approval on disk</h4> <p>Only the gate writes the <code>ACHIEVED</code> record. It saves the record to disk before reporting success. Consumers wait until they see it.</p></div>
       <div><h4><span class="ordinal">02</span> Permission to act</h4> <p>A failed check blocks approval. So does a check the gate cannot complete, or a policy with no criteria.</p></div>
       <div><h4><span class="ordinal">03</span> Timing of checks</h4> <p>The gate checks stable facts when the request arrives. For facts that can change, the same authority checks at declaration and again just before dispatch.</p></div>
-      <div><h4><span class="ordinal">04</span> Duplicate requests</h4> <p>The gate reserves the required key at dispatch. Reusing it for a different intent fails. The reservation survives a restart, so a key is granted at most once across requests and restarts.</p></div>
+      <div><h4><span class="ordinal">04</span> Duplicate requests</h4> <p>The gate reserves the required key at dispatch. Reusing it for a different intent fails. The reservation survives a restart, so one gate process grants a key at most once over its own data folder, across requests and restarts.</p></div>
       <div><h4><span class="ordinal">05</span> Replaying a decision</h4> <p>Each request has its own clock for ordering events. Replay recomputes the decision. The record's position in the feed plays no part in the hash of its history.</p></div>
       <div><h4><span class="ordinal">06</span> Recovery after restart</h4> <p>Restarting with the same data directory preserves the feed and the reserved keys. The restart tests recover identical events and refuse a reused key.</p></div>
       <div><h4><span class="ordinal">07</span> Incomplete policies</h4> <p>Before scoring, the gate needs criteria, each labelled stable or volatile (able to change before dispatch). It refuses a policy with no criteria or with a missing or unknown label.</p></div>
@@ -703,7 +629,7 @@ ACHIEVED {<br />
       <div><span class="eyebrow">Independent verification</span> <h2>What a third party can check</h2></div>
       <p>From the feed alone, a reviewer can check that each decision's records are numbered without gaps, open with the declaration and close with the hashed record, and recompute that hash, without running the gate's code. The Go and Python verifiers produce identical reports on the repository's fixed test files. Both accept the original feed and reject the copy with one changed byte.</p>
     </div>
-    <div class="drawing-scroll" role="region" aria-label="Independent verification diagram" tabindex="0"><div class="viz" role="img" aria-label="The audit side's seat, drawn. The durable feed, events.jsonl, is read by two independent implementations — the Go verifier and pyverifier, a stdlib-only Python twin. Each recomputes every record from the feed alone; their canonical reports are byte-compared. Verdicts are tri-state: verified, refuted, unverifiable — and unverifiable never passes. The verifier tree is import-pinned to run none of the gate's code.">
+    <div class="drawing-scroll" role="region" aria-label="Independent verification diagram" tabindex="0"><div class="viz" role="img" aria-label="The audit side's seat, drawn. The durable feed, events.jsonl, is read by two independent implementations — the Go verifier and pyverifier, a stdlib-only Python twin. Each recomputes every decision's hash from the feed alone; their canonical reports are byte-compared. Verdicts are tri-state: verified, refuted, unverifiable — and unverifiable never passes. Neither verifier runs any of the gate's code; a test pins the Go verifier's imports.">
         <div class="viz-bar"><span>recompute, don't trust</span><span>two languages · one byte-compared report</span></div>
         <div class="viz-body" aria-hidden="true">
           <svg viewBox="0 44 880 192" xmlns="http://www.w3.org/2000/svg">
@@ -718,7 +644,7 @@ ACHIEVED {<br />
 
             <rect class="vz-gold" x="334" y="58" width="230" height="52" rx="8"/>
             <text class="vz-t vz-tg" x="348" y="80">verifier/ — Go + CLI</text>
-            <text class="vz-s" x="348" y="98">recomputes every record</text>
+            <text class="vz-s" x="348" y="98">recomputes each decision's hash</text>
             <rect class="vz-gold" x="334" y="142" width="230" height="52" rx="8"/>
             <text class="vz-t vz-tg" x="348" y="164">pyverifier — stdlib only</text>
             <text class="vz-s" x="348" y="182">same bytes, second language</text>
@@ -733,26 +659,27 @@ ACHIEVED {<br />
             <text class="vz-s" x="686" y="124">verified · refuted ·</text>
             <text class="vz-s" x="686" y="139">unverifiable — never passes</text>
 
-            <text class="vz-lab" x="16" y="222">import-pinned — the verifier tree runs none of the gate's code, in either language</text>
+            <text class="vz-lab" x="16" y="222">neither verifier runs the gate's code — a test pins the Go one's imports</text>
           </svg>
         </div>
       </div></div>
-    <div class="listing" role="region" aria-label="Verifier commands and results" tabindex="0"><div class="install" role="img" aria-label="The verifier CLI over the frozen feed fixtures: run against events-good.jsonl the result is VERIFIED with exit code 0 — every hash recomputes, the lifecycle replays, at-most-once holds. Run against events-tampered.jsonl, which differs by one flipped byte, the result is REFUTED with exit code 1.">
+    <div class="listing" role="region" aria-label="Verifier commands and results" tabindex="0"><div class="install" role="img" aria-label="The verifier CLI over the frozen feed fixtures: run against events-good.jsonl the result is VERIFIED with exit code 0 — every hash recomputes, each decision's records are numbered without gaps, and no key is approved twice. Run against events-tampered.jsonl, which differs by one flipped byte, the result is REFUTED with exit code 1.">
         <div class="install-bar"><span>the audit side's seat · verifier/cmd/intent-verify</span><span>exit codes are the interface</span></div>
         <div class="install-body" aria-hidden="true">
 <span class="p">$</span> go run ./verifier/cmd/intent-verify core/contract/feed/events-good.jsonl<br />
-<span class="c">→</span> RESULT: <span class="g">VERIFIED</span> · exit 0 &nbsp;<span class="c"># hashes recompute · lifecycle replays · at-most-once holds</span><br />
+<span class="c">→</span> RESULT: <span class="g">VERIFIED</span> · exit 0 &nbsp;<span class="c"># hashes recompute · records numbered without gaps · no key approved twice</span><br />
 <span class="p">$</span> go run ./verifier/cmd/intent-verify core/contract/feed/events-tampered.jsonl<br />
 <span class="c">→</span> RESULT: <span class="r">REFUTED</span> · exit 1 &nbsp;&nbsp;<span class="c"># one flipped byte — the standing mutant, refuted forever</span>
         </div>
       </div></div>
     <details class="status" open>
-      <summary><span class="tag tag-limits">Verification limits</span> <span class="count">4 stated</span><span class="chev">›</span></summary>
+      <summary><span class="tag tag-limits">Verification limits</span> <span class="count">5 stated</span><span class="chev">›</span></summary>
       <ul>
         <li><b>Signing keys.</b> Each signature identifies its key authority as test grade.</li>
-        <li><b>Verification limit.</b> The verifier checks that the hashes recompute and that the feed is well formed. A consistent rewrite can pass that check. Record signing and a way to identify the running service are still planned.</li>
-        <li><b>Forced scores.</b> Starting the server with <code>INTENT_UNSAFE_FORCE_SCORES=1</code> allows a complete scoring bypass. Keep this setting off in production. Each scored record has a <code>scorer_id</code> field that identifies forced or live scoring.</li>
-        <li><b>Feed access.</b> Reading the feed requires no authentication. The team deploying it decides how to restrict network access.</li>
+        <li><b>Verification limit.</b> The verifier checks that the hashes recompute and that the feed is well formed. A consistent rewrite can pass that check. So can a feed with its last requests cut off, or an approval whose key or policy address was changed. Record signing and a way to identify the running service are still planned.</li>
+        <li><b>Forced scores.</b> Starting the server with <code>INTENT_UNSAFE_FORCE_SCORES=1</code> allows a complete scoring bypass. Keep this setting off in production. Each scored record has a <code>scorer_id</code> field that identifies forced or live scoring. The verifier does not notice if that field is changed.</li>
+        <li><b>Access.</b> No route asks for authentication, the one that takes requests included. The team deploying the gate decides how to restrict network access.</li>
+        <li><b>Facts.</b> The scorer ships with no facts, so outside forced scoring nothing is approved until some are configured. They can be a fixed list or a live source added through a hook.</li>
       </ul>
     </details>
   </section>
@@ -767,7 +694,7 @@ ACHIEVED {<br />
   </footer>
 
 <script>
-  // The gate console: three declarations against the same signed authority.
+  // The gate console: one declaration against the signed authority.
   // Every state and refusal cause shown is contract vocabulary (CONTRACT.md §3).
   (function(){
     var $ = function(id){ return document.getElementById(id); };
@@ -784,7 +711,7 @@ ACHIEVED {<br />
         head:'intent 7f3a…<b>cites spec c7a36959… · <span class="key">key K1</span></b>',
         hash:'c7a36959…dc51', chip:'attested · published in the store', chipS:'on',
         rows:[
-          ['declared','key K1 present · spec cited by content address','ok'],
+          ['request received','key K1 present · spec cited by content address','ok'],
           ['spec resolved','signature verifies · bytes hash to the address','ok'],
           ['verifying','every criterion pass · none unevaluable','ok'],
           ['dispatch edge','volatile + revocation re-check holds · key K1 reserved','gold'],
@@ -899,7 +826,7 @@ ACHIEVED {<br />
       [function(){ on('cv-s1'); }, 850],
       [function(){ on('cv-a1'); on('cv-s2'); setText('cv-b2s','identity derived ⟹ key K'); }, 950],
       [function(){ on('cv-a2'); on('cv-s3'); verdict('Proceed — fresh grant','cv-ok'); }, 950],
-      [function(){ on('cv-a3'); outcome(false,'ACHIEVED + business event','submit ran — once'); on('cv-s4'); }, 3400],
+      [function(){ on('cv-a3'); outcome(false,'with a businessEvent','submit ran — once'); on('cv-s4'); }, 3400],
       // pass 2 — same identity, new bytes
       [function(){ dimAll(); cap.textContent='pass 2 of 2 · same identity — new bytes';
         setText('cv-b1s','same report · numbers changed'); verdict('fail-closed',''); }, 750],
@@ -913,70 +840,6 @@ ACHIEVED {<br />
       var op = ops[i];
       op[0]();
       setTimeout(function(){ i++; if(i >= ops.length) i = 0; next(); }, op[1]);
-    })();
-  })();
-
-  // The treasury two-run rail: one clean run to ACHIEVED, then the near-duplicate kill.
-  // Every state shown is a real lifecycle state from the contract.
-  (function(){
-    var ledger = document.getElementById('ledger');
-    var ledgerV = document.getElementById('ledger-v');
-    var spec = document.getElementById('spec');
-    var specS = document.getElementById('spec-s');
-    var loopback = document.getElementById('loopback');
-    if(!ledger || !ledgerV || !spec || !specS || !loopback) return;
-    function set(id, s){ var el = document.getElementById(id); if(el) el.setAttribute('data-s', s); }
-    function ledgerOn(){
-      ledger.setAttribute('data-s','on');
-      ledgerV.textContent = 'ACHIEVED × 1 — the payment ran exactly once';
-    }
-    function loopOn(){
-      loopback.setAttribute('data-s','on');
-      spec.setAttribute('data-s','loop');
-      specS.textContent = '⟲ settlement joins back to this exact policy';
-    }
-    // [target, state, holdAfterMs] — 'S' = spec chip, 'L' = ledger, 'LOOP' = the closure
-    var timeline = [
-      ['S', 'on',   1100],
-      ['a1','ok',   900], ['a2','ok', 900], ['a3','ok', 900], ['a4','gold', 900], ['a5','gold', 1400],
-      ['b1','ok',   900], ['b2','ok', 1100], ['b3','bad', 1100], ['b4','bad', 1400],
-      ['L', 'on',   1400],
-      ['LOOP','on', 4600]
-    ];
-    var ids = ['a1','a2','a3','a4','a5','b1','b2','b3','b4'];
-    function finish(){
-      spec.setAttribute('data-s','on');
-      ids.forEach(function(id, idx){
-        var state = ['ok','ok','ok','gold','gold','ok','ok','bad','bad'][idx];
-        set(id, state);
-      });
-      ledgerOn();
-      loopOn();
-    }
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      finish();
-      return;
-    }
-    function reset(){
-      ids.forEach(function(id){ set(id, 'idle'); });
-      ledger.setAttribute('data-s','idle');
-      ledgerV.textContent = 'awaiting records…';
-      loopback.setAttribute('data-s','idle');
-      spec.setAttribute('data-s','idle');
-      specS.textContent = 'atlas registry · published';
-    }
-    var i = 0;
-    (function next(){
-      var step = timeline[i];
-      if(step[0] === 'L'){ ledgerOn(); }
-      else if(step[0] === 'LOOP'){ loopOn(); }
-      else if(step[0] === 'S'){ spec.setAttribute('data-s','on'); }
-      else { set(step[0], step[1]); }
-      setTimeout(function(){
-        i++;
-        if(i >= timeline.length){ i = 0; reset(); setTimeout(next, 700); return; }
-        next();
-      }, step[2]);
     })();
   })();
 
