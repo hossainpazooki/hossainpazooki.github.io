@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=2" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
 <title>Intent Plane — fail-closed authorization for AI agents · CDM · LangChain</title>
-<meta name="description" content="The intent plane: a fail-closed authorization gate for AI agents that take irreversible actions — with an audit record whose hashes third parties can recompute without trusting the gate. Speaks CDM at the edge: a WorkflowStep in, the decision back as a WorkflowStep — plus a LangChain adapter. Not a reporting engine: the kernel knows no domain. One signed object, authority as key possession, fail-closed twice, exactly one durable approval record per grant." />
+<meta name="description" content="The intent plane: a fail-closed authorization gate for AI agents that take irreversible actions — with an audit record whose hashes third parties can recompute without trusting the gate. Speaks CDM at the edge: a CDM WorkflowStep in, the decision back as a step modeled on CDM's — plus a LangChain adapter. Not a reporting engine: the kernel knows no domain. One signed object, authority as key possession, fail-closed twice, exactly one durable approval record per grant." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;500;600&family=Iosevka+Charon+Mono:wght@400&display=swap" rel="stylesheet" />
@@ -380,11 +380,11 @@
   <section id="cdm" class="chapter">
     <div class="opening-row">
       <div><span class="eyebrow">FINOS CDM</span> <h2>Before a report is submitted</h2></div>
-      <p>A reporting system passes a <code>WorkflowStep</code> to <code>gate_cdm_event</code> as a Python dictionary. The bridge asks the gate for permission to submit. It returns a step in the same format: on approval, a step naming the trade and a date; on <code>IntentRefused</code>, which a gate refusal or an error or redirect status can produce, a rejected step with the class and any reason. Other errors are raised, such as a refusal before declaring or a failed connection while declaring.</p>
+      <p>A reporting system passes a CDM <code>WorkflowStep</code> to <code>gate_cdm_event</code> as a Python dictionary. The bridge asks the gate for permission to submit. It returns a step modeled on CDM's: on approval, a step naming the trade and a date; on <code>IntentRefused</code>, which a gate refusal or an error or redirect status can produce, a rejected step with the class and any reason. Other errors are raised, such as a refusal before declaring or a failed connection while declaring.</p>
     </div>
     <div class="drawing-scroll" role="region" aria-label="CDM submission diagram" tabindex="0">
-      <div class="viz" role="img" aria-label="CDM in, CDM out — animated in two passes. Pass one, a clean submission: a CDM WorkflowStep, a plain dict in the 7.1.0 JSON shape, enters the bridge; its report identity is derived — what it is, never what it says — and declared to the gate; the gate grants, and a WorkflowStep comes back with a businessEvent; the submit ran once. Pass two, the same identity with changed bytes: the same report derives the same key; the gate refuses — already reserved — and the WorkflowStep comes back carrying the refusal and its reason; the submit never ran. The bridge imports no CDM package; the kernel underneath knows no finance.">
-        <div class="viz-bar"><span id="cv-cap">cdm in — cdm out</span><span>the bridge lives at the edge</span></div>
+      <div class="viz" role="img" aria-label="CDM in, the decision back — animated in two passes. Pass one, a clean submission: a CDM WorkflowStep, a plain dict in the 7.1.0 JSON shape, enters the bridge; its report identity is derived — what it is, never what it says — and declared to the gate; the gate grants, and a step modeled on CDM's comes back with a businessEvent; the submit ran once. Pass two, the same identity with changed bytes: the same report derives the same key; the gate refuses — already reserved — and the step that comes back carries the refusal and its reason; the submit never ran. The bridge imports no CDM package; the kernel underneath knows no finance.">
+        <div class="viz-bar"><span id="cv-cap">cdm in — decision back</span><span>the bridge lives at the edge</span></div>
         <div class="viz-body" aria-hidden="true">
           <svg viewBox="0 16 880 130" xmlns="http://www.w3.org/2000/svg" id="cv-svg">
             <g class="cv-stage on" id="cv-s1">
@@ -413,7 +413,7 @@
             </g>
             <g class="cv-stage on" id="cv-s4">
               <rect class="vz-blue" x="688" y="28" width="176" height="64" rx="8"/>
-              <text class="vz-t vz-tb" x="700" y="49">WorkflowStep back</text>
+              <text class="vz-t vz-tb" x="700" y="49">step modeled on CDM's</text>
               <text class="vz-s" x="700" y="66" id="cv-b4a">with a businessEvent</text>
               <text class="vz-s" x="700" y="81" id="cv-b4b">or rejected + class</text>
             </g>
@@ -423,7 +423,7 @@
       </div>
     </div>
     <div class="cdm-example">
-      <div class="listing" role="region" aria-label="CDM submission example" tabindex="0"><div class="install" role="img" aria-label="One call, for a CDM desk. Import gate_cdm_event from cdm_adapter — stdlib only, importing no CDM package. Call it with one CDM WorkflowStep, a plain dict in the 7.1.0 JSON shape; your submit callable, which runs only on a grant; the client; your reporting entity and rule set; optionally your Qualify dispatch as the qualifier — a step whose declared intent mismatches what its instruction qualifies as declares nothing; the intent spec hash, scope, run id, and a UTC timestamp. The return value is a WorkflowStep: with a businessEvent on approval, or rejected, with the class and any reason.">
+      <div class="listing" role="region" aria-label="CDM submission example" tabindex="0"><div class="install" role="img" aria-label="One call, for a CDM desk. Import gate_cdm_event from cdm_adapter — stdlib only, importing no CDM package. Call it with one CDM WorkflowStep, a plain dict in the 7.1.0 JSON shape; your submit callable, which runs only on a grant; the client; your reporting entity and rule set; optionally your Qualify dispatch as the qualifier — a step whose declared intent mismatches what its instruction qualifies as declares nothing; the intent spec hash, scope, run id, and a UTC timestamp. The return value is a step modeled on CDM's: with a businessEvent on approval, or rejected, with the class and any reason.">
         <div class="install-bar"><span>one call, for a CDM desk</span><span>stdlib only · vendor the tree</span></div>
         <div class="install-body" aria-hidden="true">
 <span class="k">from</span> cdm_adapter <span class="k">import</span> gate_cdm_event <span class="c">&nbsp;&nbsp;# imports no CDM package</span><br />
@@ -435,13 +435,14 @@ step_out = <span class="g">gate_cdm_event</span>(<br />
 &nbsp;&nbsp;&nbsp;&nbsp;qualifier=qualify, <span class="c">&nbsp;&nbsp;# your Qualify_* dispatch — a mismatched intent declares nothing</span><br />
 &nbsp;&nbsp;&nbsp;&nbsp;intent_spec_hash=SPEC, scope=<span class="b">"per-actor"</span>, run_id=run_id, timestamp_utc=now)<br />
 <br />
-<span class="c"># step_out: a WorkflowStep with a businessEvent — or rejected, with the class and any reason</span>
+<span class="c"># step_out: a step modeled on CDM's, with a businessEvent —</span><br />
+<span class="c"># or rejected, with the class and any reason</span>
         </div>
       </div></div>
       <div class="case-list">
         <div><h4>Report identity</h4> <p>The report's identity is its reporting entity, trade, action type and rule set, and any date or event reference its action type requires. Within the same scope and agent run, once a valuation for a trade and day is approved, a second with the same identity is refused even if the amount changes. The caller has to name the action a valuation: by default a CDM <code>New</code> step counts as a new trade, and that key holds no date. The gate never reads the report.</p></div>
         <div><h4>Declared action</h4> <p>A desk can supply its own function to identify the action in an instruction. If the result differs from what the step says it will do, the bridge stops before declaring it.</p></div>
-        <div><h4>Package requirements</h4> <p>The bridge uses only the Python standard library. The two tests that would check the returned step with <code>finos-cdm</code> are skipped: the package could not build such a step when last tried, on 3 November 2026. The step's format is checked only against the repository's contract.</p></div>
+        <div><h4>Package requirements</h4> <p>The bridge uses only the Python standard library. The two tests that would check the returned step with <code>finos-cdm</code> are skipped: the package could not build such a step when last tried, on 3 November 2026. The step's format is tested only against the repository's contract. Read against CDM's model, the step that comes back leaves out required data, an identifier's issuer and the trade's date among them.</p></div>
       </div>
     </div>
     <p class="note">The action table reflects the author's reading of EMIR Refit. Its meanings still need to be checked against the current ESMA validation rules. The bridge preserves letter case in identity fields. Operators must normalize case before submission: the same identifier in upper and lower case derives different keys, and both reports can be submitted.</p>
@@ -526,7 +527,7 @@ done = <span class="g">gate_submission</span>(<span class="g">ReportIdentity</sp
     <div class="commitments">
       <div><h4>The record</h4> <p>The first trusted key to file a record for a unit and version is its owner. The store has no call that changes or removes a record. Someone with write access to the store's folder still can.</p></div>
       <div><h4>Stopping a unit</h4> <p>The owner runs one command. It puts the owner's signed withdrawal on the listed policies, one after another, and succeeds only when every one of them carries it. An approval already given is not recalled. Another trusted key can later replace a withdrawal, and a gate that does not hold that key then accepts the policy again.</p></div>
-      <div><h4>Tracing an approval</h4> <p>A read-only command goes from an approved CDM step to the unit its policy names. The record it finds is the one that stands when the command runs, not one fixed when the action was approved.</p></div>
+      <div><h4>Tracing an approval</h4> <p>A read-only command goes from the step that the bridge returned on approval to the unit its policy names. The record it finds is the one that stands when the command runs, not one fixed when the action was approved.</p></div>
     </div>
     <p class="note">The keys are test keys, and a record does not show who holds one. The idea of a unit, and of naming who answers for it, is from <i>The Unit of Governance: Mapping Accountability for Agentic AI</i> (World Economic Forum, December 2026, p. 5). No conformance with it is claimed. The repository lists the limits found so far.</p>
     <div class="links"><a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/blob/main/CONTRACT.md" target="_blank" rel="noopener">CONTRACT.md — the rule and its limits ↗</a> <a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/blob/main/docs/unit-record-probes.md" target="_blank" rel="noopener">docs/unit-record-probes.md ↗</a></div>
