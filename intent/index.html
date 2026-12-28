@@ -478,7 +478,7 @@ done = <span class="g">gate_submission</span>(<span class="g">ReportIdentity</sp
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;intent_spec_hash=SPECS, scope=<span class="b">"per-actor"</span>, run_id=run_id)
         </div>
       </div></div>
-      <aside><span class="f-label">Refusal messages</span> <p>When the gate refuses, LangChain and <code>gate_submission</code> callers receive <code>IntentRefused</code>, and the CDM bridge returns a rejected step. Calls refused before reaching the gate, such as calls that cannot be keyed, end in an error without a refusal classification, as does a failed connection while declaring.</p> <p class="note"><b>Installation.</b> Copy the whole <code>pydeclarant</code> tree from the repository. Go and Python clients can also send requests directly to the gate.</p></aside>
+      <aside><span class="f-label">Refusal messages</span> <p>When the gate refuses, LangChain and <code>gate_submission</code> callers receive <code>IntentRefused</code>, and the CDM bridge returns a rejected step. Calls refused before reaching the gate, such as calls that cannot be keyed, end in an error without a refusal classification, as does a failed connection while declaring.</p> <p class="note"><b>Installation.</b> Copy the whole <code>pydeclarant</code> tree from the repository (Apache 2.0). Take the repository's <code>LICENSE</code> and <code>NOTICE</code> with it. Go and Python clients can also send requests directly to the gate.</p></aside>
     </div>
     <div class="links"><a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/blob/main/docs/integration.md" target="_blank" rel="noopener">docs/integration.md — the embedding guide ↗</a> <a class="btn btn-ghost" href="https://github.com/hossainpazooki/intent-plane/tree/main/declarant/pydeclarant" target="_blank" rel="noopener">declarant/pydeclarant/ ↗</a></div>
   </section>
@@ -537,8 +537,8 @@ done = <span class="g">gate_submission</span>(<span class="g">ReportIdentity</sp
       <div><span class="eyebrow">Decision flow</span> <h2>How a request ends</h2></div>
       <p>A missing key or an unsigned policy stops the request before scoring. A shadow run records the scores without authorizing the action. A last-minute change to a fact, a revoked policy or a duplicate key can still prevent approval. A consumer of the feed settles only after it reads an <code>ACHIEVED</code> record; the adapters act on the gate's direct answer. An approval says that the action was allowed, not that it ran.</p>
     </div>
-    <div class="drawing-scroll" role="region" aria-label="Decision flow diagram" tabindex="0"><div class="viz" role="img" aria-label="The state machine, drawn. Four working states run left to right: DECLARED, where the key, the signature and any withdrawal are checked; RESOLVING, the policy is accepted; ACTIVE, admitted; VERIFYING, tri-state scoring; then the dispatch edge, which re-checks volatile facts and withdrawal and reserves the key. Four terminals sit below: FAILED, a failed check, a policy already withdrawn, or anything unevaluable before the last re-check, reached from a door refusal at DECLARED or from scoring; SHADOW_RECORDED, fully scored and recorded but not authorized; ACHIEVED, the one durable record, reached from the dispatch edge when the key is reserved; FAILED_AT_DISPATCH, drift, a check that cannot be made, a withdrawal, or a duplicate key at the edge. No terminal is unsafe.">
-        <div class="viz-bar"><span>the state machine, drawn</span><span>terminals below the line — none unsafe</span></div>
+    <div class="drawing-scroll" role="region" aria-label="Decision flow diagram" tabindex="0"><div class="viz" role="img" aria-label="The state machine, drawn. Four working states run left to right: DECLARED, where the key, the signature and any withdrawal are checked; RESOLVING, the policy is accepted; ACTIVE, admitted; VERIFYING, tri-state scoring; then the dispatch edge, which re-checks volatile facts and withdrawal and reserves the key. Four terminals sit below: FAILED, a failed check, a policy already withdrawn, or anything unevaluable before the last re-check, reached from a door refusal at DECLARED or from scoring; SHADOW_RECORDED, fully scored and recorded but not authorized; ACHIEVED, the one durable record, reached from the dispatch edge when the key is reserved; FAILED_AT_DISPATCH, drift, a check that cannot be made, a withdrawal, or a duplicate key at the edge.">
+        <div class="viz-bar"><span>the state machine, drawn</span><span>terminals below the line</span></div>
         <div class="viz-body" aria-hidden="true">
           <svg viewBox="0 16 900 246" xmlns="http://www.w3.org/2000/svg">
             <rect class="vz-node" x="16" y="28" width="124" height="46" rx="8"/>
@@ -588,7 +588,7 @@ done = <span class="g">gate_submission</span>(<span class="g">ReportIdentity</sp
             <text class="vz-t vz-tr" x="722" y="199">FAILED_AT_DISPATCH</text>
             <text class="vz-s" x="722" y="216">drift · revoked · dup key</text>
 
-            <text class="vz-lab" x="16" y="253">a refused or duplicate intent leaves no ACHIEVED record — no value moved</text>
+            <text class="vz-lab" x="16" y="253">a refused or duplicate intent leaves no ACHIEVED record of its own</text>
           </svg>
         </div>
       </div></div>
@@ -613,7 +613,7 @@ ACHIEVED {<br />
       <p>The repository's architecture notes list these rules as enforced by construction and pinned by tests. A change starts in <code>CONTRACT.md</code> before it reaches the tables that the tests check.</p>
     </div>
     <div class="invariants">
-      <div><h4><span class="ordinal">01</span> Approval on disk</h4> <p>Only the gate writes the <code>ACHIEVED</code> record. It saves the record to disk before reporting success. Consumers wait until they see it.</p></div>
+      <div><h4><span class="ordinal">01</span> Approval on disk</h4> <p>Only the gate writes the <code>ACHIEVED</code> record. It saves the record to disk before reporting success. Consumers of the feed wait until they see it.</p></div>
       <div><h4><span class="ordinal">02</span> Permission to act</h4> <p>A failed check blocks approval. So does a check the gate cannot complete, or a policy with no criteria.</p></div>
       <div><h4><span class="ordinal">03</span> Timing of checks</h4> <p>The gate checks stable facts when the request arrives. For facts that can change, the same authority checks at declaration and again just before dispatch.</p></div>
       <div><h4><span class="ordinal">04</span> Duplicate requests</h4> <p>The gate reserves the required key at dispatch. Reusing it for a different intent fails. The reservation survives a restart, so one gate process grants a key at most once over its own data folder, across requests and restarts.</p></div>
@@ -669,7 +669,7 @@ ACHIEVED {<br />
 <span class="p">$</span> go run ./verifier/cmd/intent-verify core/contract/feed/events-good.jsonl<br />
 <span class="c">→</span> RESULT: <span class="g">VERIFIED</span> · exit 0 &nbsp;<span class="c"># hashes recompute · records numbered without gaps · no key approved twice</span><br />
 <span class="p">$</span> go run ./verifier/cmd/intent-verify core/contract/feed/events-tampered.jsonl<br />
-<span class="c">→</span> RESULT: <span class="r">REFUTED</span> · exit 1 &nbsp;&nbsp;<span class="c"># one flipped byte — the standing mutant, refuted forever</span>
+<span class="c">→</span> RESULT: <span class="r">REFUTED</span> · exit 1 &nbsp;&nbsp;<span class="c"># one flipped byte in a fixed test file: a test holds that it is refuted</span>
         </div>
       </div></div>
     <details class="status" open>
