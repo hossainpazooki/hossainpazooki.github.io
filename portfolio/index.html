@@ -342,13 +342,17 @@
         <div class="plane-intro">
           <p class="plane-label">02 · <a class="p-link" href="/intent/">EXECUTION <span class="go">→</span></a></p>
           <h2>When agents may act</h2>
-          <p class="summary">Before an irreversible action, a program called a gate checks the agent’s request against rules a person signed.</p>
+          <p class="summary">Before an irreversible action, such as a payment or a regulatory filing, a gate checks the agent’s request against rules a person signed.</p>
         </div>
         <div>
           <div class="cells">
             <a class="cell" href="/intent/">
               <span class="n">intent-plane <span class="go">→</span></span>
-              <span class="d">A separate program recomputes each decision’s hash from its records without running the gate’s code.</span>
+              <span class="d">This gate logs its approvals and refusals. Anyone with the log can recompute each decision’s hash without running the gate’s code.</span>
+            </a>
+            <a class="cell" href="https://github.com/hossainpazooki/cross-firm-mandate-check" target="_blank" rel="noopener">
+              <span class="n">azimuth <span class="go">↗</span></span>
+              <span class="d">A demo: one firm checks another’s signed receipt for a proposal, and asks whether the mandate behind it still stands.</span>
             </a>
             <a class="cell" href="https://github.com/hossainpazooki/regulatory-rule-engine" target="_blank" rel="noopener">
               <span class="n">atlas <span class="go">↗</span></span>
