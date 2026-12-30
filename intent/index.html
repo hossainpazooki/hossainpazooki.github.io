@@ -186,7 +186,7 @@
         <h1>An agent acted. Who allowed it, and can someone else check?</h1>
       </div>
       <div>
-        <p class="lede">The <span class="nb">intent-plane</span> gate checks agent requests against a <b>policy</b>, a signed set of rules. An <b>approval</b> permits the action and identifies the policy’s signing key. It does not show that the action ran. In the demo, a second firm checks a signed receipt without seeing the policy.</p>
+        <p class="lede">The <span class="nb">intent-plane</span> gate checks agent requests against a <b>policy</b>, a signed set of rules. An <b>approval</b> permits the action, and its record names the policy’s signing key. An approval does not show that the action ran. In the demo, a second firm checks a signed receipt without seeing the policy.</p>
         <div class="links"><a class="btn" href="https://github.com/hossainpazooki/intent-plane" target="_blank" rel="noopener">intent-plane ↗</a><a class="btn" href="https://github.com/hossainpazooki/cross-firm-mandate-check" target="_blank" rel="noopener">the two-firm demo ↗</a></div>
       </div>
     </div>
@@ -229,8 +229,8 @@
 
   <section id="record" class="chapter">
     <div class="opening-row">
-      <div><span class="eyebrow">Decision records</span> <h2>The approval identifies two signing keys</h2></div>
-      <div><p><span class="nb">T-412</span>’s approval names the signing key that approved the policy and the one that owns the <b>mandate</b>, a signed list of policies. Neither signature identifies a person. <span class="nb">intent-plane</span> calls the mandate a unit record. The gate’s log, the <b>feed</b>, records each decision the gate completes, along with a hash of its events.</p></div>
+      <div><span class="eyebrow">Decision records</span> <h2>The approval’s record identifies two signing keys</h2></div>
+      <div><p>The record of <span class="nb">T-412</span>’s approval names the signing key that approved the policy and the one that owns the <b>mandate</b>, a signed list of policies. Neither key identifies a person. <span class="nb">intent-plane</span> calls the mandate a unit record. The gate’s log, the <b>feed</b>, records each decision the gate completes, along with a hash of its events.</p></div>
     </div>
     <div class="record">
       <span class="rec-cap">Shortened values from one demo run, December 29, 2026.</span>
@@ -245,9 +245,9 @@
       </dl>
     </div>
     <div class="cols three" id="verifier">
-      <div><h3>The owner names a role</h3><p>A mandate may include its owner’s signed statement. Here it names Firm A’s Head of Trade Compression as accountable. Nothing verifies that claim.</p></div>
-      <div><h3>Both verifiers recompute decision hashes</h3><p>The Go and Python verifiers flag changes to an event’s type or details. Both flag approvals whose idempotency key or policy changed after hashing.</p></div>
-      <div class="limit"><h3>Some changes escape detection</h3><p>The unsigned log passes verification if someone rewrites it and its hashes together. Both verifiers miss decisions cut from the end and changes to the label indicating whether scores were forced.</p></div>
+      <div><h3>The owner names a role</h3><p>A mandate carries a statement that its owner signs. Here the statement names Firm A’s Head of Trade Compression as accountable. Nothing verifies that claim.</p></div>
+      <div><h3>Both verifiers recompute decision hashes</h3><p>The Go and Python verifiers flag changes to an event’s type or details. Both flag approvals whose idempotency key changed after hashing. In approvals made since v0.1.0, they also flag a changed policy.</p></div>
+      <div class="limit"><h3>Some changes escape detection</h3><p>The unsigned log can pass verification if someone rewrites it and its hashes together. Both verifiers miss decisions cut from the end and changes to the label indicating whether scores were forced.</p></div>
     </div>
   </section>
 
@@ -280,22 +280,22 @@
   <section id="adapters" class="chapter">
     <div class="opening-row">
       <div><span class="eyebrow">Integrations</span> <h2>Adapters request approval for calls and submissions</h2></div>
-      <div><p>A wrapped tool runs only when the gate approves the call. The gate has no control over an unwrapped tool. Other callers use Go or Python clients or send HTTP requests.</p></div>
+      <div><p>A wrapped tool runs only when the gate approves the call. The gate has no control over an unwrapped tool. A caller without an adapter uses the Go or Python client or sends HTTP requests. Each adapter can also hand a team’s scorer what a call, a report or a CDM step contains. That is off by default.</p></div>
     </div>
     <div class="cols three">
-      <div><h3>LangChain</h3><p><code>gate_tool</code> wraps one tool and asks the gate to approve each call. Only tools with a pydantic argument schema and a sync or async body work, and not all of those. <code>gate_tool</code> refuses tools from LangChain’s MCP adapter and neuro-san’s own tools. A tool whose body always fails can be approved, and then fails. On fresh approval, <code>gate_tool</code> runs the tool once with the arguments whose hash appears at the end of the idempotency key. A tool does not start once its async caller has left; a running one is waited for, 20 seconds by default, and after that its outcome can be unknown. The same call by two agents in one scope and run has one idempotency key, so the gate approves at most one. One action can generate two idempotency keys and run twice.</p></div>
-      <div><h3>Regulatory reports</h3><p><code>gate_submission</code> requires fresh approval before submission. Within one run, the gate refuses the same report with new numbers as a repeat.</p></div>
-      <div id="cdm"><h3>FINOS CDM</h3><p><code>gate_cdm_event</code> asks the gate before a CDM <code>WorkflowStep</code> report is submitted. It reads CDM 7.1.0 JSON with a UTI, event date and event ID. The returned dictionary models <code>WorkflowStep</code>, preserving the input as <code>previousWorkflowStep</code> and adding <code>businessEvent</code> on approval or a rejection reason. Tests check only generated fields against a model-derived table. No step was tested against CDM’s own types. No CDM conformance is claimed.</p></div>
+      <div><h3>LangChain</h3><p><code>gate_tool</code> wraps one tool and asks the gate to approve each call. Only tools with a pydantic argument schema and a sync or async body work, and not all of those. <code>gate_tool</code> refuses tools from LangChain’s MCP adapter and the tools that neuro-san makes itself. With <code>gate_coded_tool</code>, a team’s own neuro-san tool asks the gate from inside, if each request brings an ID for its operation. A tool whose body always fails can be approved, and then fails. On fresh approval, <code>gate_tool</code> runs the tool at most once, with the arguments whose hash appears at the end of the idempotency key. <code>gate_tool</code> starts no tool once its async caller has left. It waits for a running tool, 20 seconds by default, and after that the tool’s outcome can be unknown. The same call by two agents in one scope and run has one idempotency key, so the gate approves at most one. One action can also get two idempotency keys and then run twice.</p></div>
+      <div><h3>Regulatory reports</h3><p><code>gate_submission</code> requires fresh approval before submission. Within one scope and run, the gate approves the same report only once, even with new numbers.</p></div>
+      <div id="cdm"><h3>FINOS CDM</h3><p><code>gate_cdm_event</code> asks the gate before a CDM <code>WorkflowStep</code> report is submitted. It reads CDM 7.1.0 JSON and needs at least a UTI, an event date and an event ID. The returned dictionary models <code>WorkflowStep</code>. It keeps the input as <code>previousWorkflowStep</code> and adds <code>businessEvent</code> on approval, or a rejection reason on refusal. Tests check only generated fields against a model-derived table. No step was tested against CDM’s own types. No CDM conformance is claimed.</p></div>
     </div>
-    <div class="links"><a class="btn" href="https://github.com/hossainpazooki/intent-plane/blob/main/docs/integration.md" target="_blank" rel="noopener">docs/integration.md: code samples for LangChain and reports ↗</a><a class="btn" href="https://github.com/hossainpazooki/intent-plane/blob/main/declarant/pydeclarant/cdm_adapter.py" target="_blank" rel="noopener">cdm_adapter.py ↗</a></div>
+    <div class="links"><a class="btn" href="https://github.com/hossainpazooki/intent-plane/blob/main/docs/integration.md" target="_blank" rel="noopener">docs/integration.md: code samples for LangChain, neuro-san and reports ↗</a><a class="btn" href="https://github.com/hossainpazooki/intent-plane/blob/main/declarant/pydeclarant/cdm_adapter.py" target="_blank" rel="noopener">cdm_adapter.py ↗</a></div>
   </section>
 
   <section id="limits" class="chapter">
     <div class="opening-row">
       <div><span class="eyebrow">Limits</span> <h2>What is not built and what a team adds</h2></div>
-      <div><p>Both projects are test grade, and all signing keys are test keys. Feed signing is not implemented. No route requires authentication, so the team running the gate restricts access.</p></div>
+      <div><p><span class="nb">intent-plane</span> and the demo are test grade, and all signing keys are test keys. Feed signing is not implemented. No route of the gate or the scorer requires authentication, so the team running them restricts access.</p></div>
     </div>
-    <div class="cols two split"><ul><li>Through the adapters, no rule can check what a call contains. None of the three passes the arguments, the report or the CDM step to the scorer, and the default scorer gives a team’s fact source only the rule’s name and the request’s id. A team can do it with the Go or Python client and a scorer of its own, as the demo does.</li><li>Idempotency applies to one gate process with its own data folder.</li><li>Anyone with write access to the policy store’s folder can remove a revocation.</li></ul><ul><li>Whoever can read the feed can test guesses. The feed holds the keys of calls. The adapters end a key in a plain hash of the call’s arguments or of the report’s identifiers, so simple values can be found by trying.</li><li>Another trusted signing key can replace the owner’s revocation. A gate then accepts the policy again if it trusts the signing keys of the owner and policy signer but not the third signing key.</li></ul></div>
+    <div class="cols two split"><ul><li>Through the adapters, a rule can check what a call contains only if the team switches that on. The scorer then gets the arguments as JSON, the report or the CDM step. Whether a rule checks this content is up to the team’s own code and policy. The gate does not know what is sent after an approval, and an approval does not show that a rule could read the content. The demo uses no adapter: its own scorer finds the message by its digest.</li><li>Idempotency applies to one gate process with its own data folder.</li><li>Anyone with write access to the policy store’s folder can remove a revocation.</li></ul><ul><li>Whoever can read the feed can test guesses. The feed holds the keys of calls. The adapters end a key in a plain hash of the call’s arguments or of the report’s identifiers, so simple values can be found by trying.</li><li>A revocation signed with another trusted key replaces the owner’s. A gate that trusts the keys of the owner and of the policy signer, but not that other key, then accepts the policy again.</li></ul></div>
     <p class="after">The idea of a unit and of naming who answers for it comes from “The Unit of Governance: Mapping Accountability for Agentic AI” (World Economic Forum, December 2026, p. 5). <span class="nb">intent-plane</span> claims no conformance with the paper.</p>
     <div class="links"><a class="btn" href="https://github.com/hossainpazooki/intent-plane/blob/main/docs/assurance.md" target="_blank" rel="noopener">docs/assurance.md: each claim with its test ↗</a><a class="btn" href="https://github.com/hossainpazooki/intent-plane/blob/main/CONTRACT.md" target="_blank" rel="noopener">CONTRACT.md ↗</a></div>
     <div class="next" id="run">
