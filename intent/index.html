@@ -35,7 +35,7 @@
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
   b { font-weight: 600; color: var(--text); }
-  code, .btn, .eyebrow, .foot, .go, .firm-name, .n, .record .v, .rec-cap { font-family: var(--mono); }
+  code, .btn, .eyebrow, .foot, .go, .listing, .who, .record .v, .rec-cap { font-family: var(--mono); }
   code { font-size: .94em; color: var(--text); overflow-wrap: anywhere; }
   a { color: inherit; text-decoration: none; }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
@@ -84,25 +84,26 @@
   .lede { font-size: 17px; line-height: 1.62; color: var(--text-2); }
   .lede + .lede { margin-top: 10px; }
 
-  /* The example: two firms, six steps. Boxes in the order of reading at every width; nothing moves. */
-  .example { margin-top: 34px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--ink-2); padding: 18px; }
-  .example-cap { color: var(--text-2); margin-bottom: 16px; }
-  .firms { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 34px; }
-  .firm-name { display: block; font-size: 12px; letter-spacing: .075em; text-transform: uppercase; color: var(--text); padding-bottom: 9px; }
-  .steps { display: grid; gap: 22px; grid-auto-rows: 1fr; }
-  .firm-a .steps { grid-template-columns: repeat(4,minmax(0,1fr)); }
-  .firm-b .steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .steps li { position: relative; background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--gold-dim); padding: 11px 12px 13px; font-size: 14.5px; line-height: 1.45; color: var(--text-2); }
-  .firm-b .steps li { border-top-color: var(--blue-dim); }
-  .steps li b { display: block; font-weight: 500; font-size: 15.5px; line-height: 1.3; margin-bottom: 5px; }
-  .steps li.gate { background: var(--gold-wash); border-color: var(--gold-dim); border-top-color: var(--gold); }
-  .n { color: var(--gold); font-size: 12px; margin-right: 6px; }
-  .firm-b .n { color: var(--blue); }
-  .steps li:not(:last-child)::after, .firm-a .steps li:last-child::after {
-    content: "→"; font-family: var(--mono); color: var(--muted); position: absolute; right: -18px; top: 50%; transform: translateY(-50%); font-size: 14px; line-height: 1;
-  }
-  .firm-a .steps li:last-child::after { right: -25px; color: var(--text); }
-  .example figcaption { margin-top: 13px; font-size: 14.5px; line-height: 1.55; color: var(--text-2); max-width: 88ch; }
+  /* The example: two proposals side by side, one under the other on a phone. Nothing moves. */
+  .trades { margin-top: 34px; border-block: 1px solid var(--line); background: var(--ink-2); padding: 18px 18px 16px; }
+  .trades > p, .trades figcaption { color: var(--text-2); }
+  .trades h2 { font-size: clamp(22px,2vw,27px); line-height: 1.2; letter-spacing: -.032em; margin-block: 16px 4px; }
+  .trades figcaption { margin-top: 15px; font-size: 14.5px; line-height: 1.55; }
+  .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 17px; }
+  .trade { display: grid; grid-template-rows: auto 1fr auto 1fr; background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--text); }
+  .trade h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 14px; padding: 12px 16px; font-size: 22px; line-height: 1.3; }
+  .listing, .who { font-size: 13px; font-weight: 400; line-height: 1.4; letter-spacing: .025em; color: var(--text-2); }
+  .listing { text-transform: uppercase; }
+  .stage { display: grid; grid-template-columns: minmax(0,7rem) minmax(0,1fr); gap: 12px; align-items: center; border-top: 1px solid var(--line-soft); padding: 13px 16px; font-size: 15.5px; line-height: 1.48; color: var(--text-2); }
+  .stage b, .answer code { display: block; margin-bottom: 3px; font-size: 16px; font-weight: 500; line-height: 1.35; }
+  .answer code { font-weight: 400; letter-spacing: .035em; }
+  .gate { background: var(--gold-wash); border-top-color: var(--gold-dim); box-shadow: inset 3px 0 0 var(--gold); }
+  .answer { background: var(--blue-wash); border-top-color: var(--blue-dim); box-shadow: inset 3px 0 0 var(--blue); }
+  .gate .who { color: var(--gold); }
+  .answer .who, .answer code { color: var(--blue); }
+  .sends .what { position: relative; padding-left: 25px; }
+  .sends .what::before { content: ""; position: absolute; left: 6px; top: 2px; bottom: 3px; border-left: 1.5px solid var(--text-2); }
+  .sends .what::after { content: ""; position: absolute; left: 3px; bottom: 3px; width: 7px; height: 7px; border: solid var(--text-2); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 
   .chapter { border-top: 2px solid var(--text); padding-block: 20px clamp(36px,4.4vw,60px); }
   .opening-row { display: grid; grid-template-columns: minmax(0,.94fr) minmax(0,1.12fr); gap: clamp(32px,5vw,72px); align-items: start; margin-bottom: 24px; }
@@ -131,22 +132,16 @@
   .record + .cols { margin-top: 24px; }
 
   @media (max-width: 960px) {
-    .firms { grid-template-columns: minmax(0,1fr); gap: 30px; }
-    .firm-a .steps li:last-child::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -24px; transform: translateX(-50%); }
     .three { gap: 18px 22px; }
   }
   @media (max-width: 700px) {
-    .hero, .opening-row, .two, .three { grid-template-columns: minmax(0,1fr); }
+    .hero, .opening-row, .two, .three, .pair { grid-template-columns: minmax(0,1fr); }
+    .trade { grid-template-rows: auto; }
     .hero { gap: 18px; }
     .hero > div + div { padding-top: 0; }
     .opening-row { gap: 12px; margin-bottom: 20px; }
     .cols { gap: 18px; }
     .record .row { grid-template-columns: minmax(0,1fr); gap: 1px; padding-block: 11px; }
-    .firm-a .steps, .firm-b .steps { grid-template-columns: minmax(0,1fr); grid-auto-rows: auto; }
-    .steps li:not(:last-child)::after, .firm-a .steps li:last-child::after {
-      content: "↓"; right: auto; left: 50%; top: auto; bottom: -19px; transform: translateX(-50%);
-    }
-    .firm-a .steps li:last-child::after { bottom: -24px; }
   }
   @media (max-width: 600px) {
     .wrap, #top { padding-inline: 18px; }
@@ -155,7 +150,15 @@
     .lede { font-size: 16px; }
     .eyebrow { letter-spacing: .04em; }
     .chapter { padding-block: 15px 32px; }
-    .example { margin-top: 24px; padding: 14px 12px; }
+    .trades { margin-top: 24px; padding: 14px 12px; }
+    .stage { grid-template-columns: minmax(0,6.25rem) minmax(0,1fr); gap: 10px; padding: 11px 12px; font-size: 15px; }
+    .trade h3 { padding: 10px 12px; font-size: 20px; }
+  }
+  @media (max-width: 340px) {
+    .stage { grid-template-columns: minmax(0,1fr); gap: 5px; }
+  }
+  @media (forced-colors: active) {
+    .stage { border: 1px solid; }
   }
   .split > ul { border-top: 1px solid var(--line); }
   .next { margin-top: 30px; border-top: 2px solid var(--gold); background: var(--gold-wash); padding: 16px 18px 18px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.12fr); gap: 16px clamp(24px,4vw,56px); align-items: center; }
@@ -186,31 +189,29 @@
         <h1>An agent acted. Who allowed it, and can someone else check?</h1>
       </div>
       <div>
-        <p class="lede">The <span class="nb">intent-plane</span> gate checks agent requests against a <b>policy</b>, a signed set of rules. An <b>approval</b> permits the action, and its record names the policy’s signing key. An approval does not show that the action ran. In the demo, a second firm checks a signed receipt without seeing the policy.</p>
+        <p class="lede">The <span class="nb">intent-plane</span> gate checks agent requests against a <b>policy</b>, a set of rules that a person signs. An <b>approval</b> permits the action, and its record names the policy’s signing key. An approval does not show that the action ran. In the demo, a second firm checks a signed receipt without seeing the policy.</p>
         <div class="links"><a class="btn" href="https://github.com/hossainpazooki/intent-plane" target="_blank" rel="noopener">intent-plane ↗</a><a class="btn" href="https://github.com/hossainpazooki/cross-firm-mandate-check" target="_blank" rel="noopener">the two-firm demo ↗</a></div>
       </div>
     </div>
-    <figure class="example" aria-labelledby="example-cap">
-      <p class="example-cap" id="example-cap">Firm A’s automated service asks Firm B to consider ending trade <span class="nb">T-412</span> early. Both firms are fictional.</p>
-      <div class="firms">
-        <div class="firm-a">
-          <span class="firm-name">Firm A</span>
-          <ol class="steps">
-            <li><b><span class="n">1</span>A person signs a policy</b> It sets three rules.</li>
-            <li><b><span class="n">2</span>The service declares its proposal</b> It names the policy.</li>
-            <li class="gate"><b><span class="n">3</span>The gate approves the request</b> All three rules pass.</li>
-            <li><b><span class="n">4</span>Firm A sends the proposal</b> A signed receipt accompanies it.</li>
-          </ol>
+    <figure class="trades" aria-labelledby="two-proposals">
+      <p>Firm A’s automated service asks Firm B to consider ending trades early. Its policy, signed beforehand, sets three rules.</p>
+      <h2 id="two-proposals">Firm A sends both proposals</h2>
+      <p>The gate cannot block delivery. Firm B’s check cannot accept a proposal.</p>
+      <div class="pair">
+        <div class="trade" role="group" aria-labelledby="listed-trade">
+          <h3 id="listed-trade"><span>T-412</span> <span class="listing">Listed</span></h3>
+          <p class="stage gate"><span class="who">Firm A’s gate</span> <span class="what"><b>Approves</b> All three rules pass.</span></p>
+          <p class="stage sends"><span class="who">Firm A sends</span> <span class="what">The proposal and a signed receipt</span></p>
+          <p class="stage answer"><span class="who">Firm B</span> <span class="what"><code>PROCESS</code> A person may review it.</span></p>
         </div>
-        <div class="firm-b">
-          <span class="firm-name">Firm B</span>
-          <ol class="steps" start="5">
-            <li><b><span class="n">5</span>Firm B checks the receipt</b> It also checks for revocation.</li>
-            <li><b><span class="n">6</span>A person may review</b> The check itself accepts nothing.</li>
-          </ol>
+        <div class="trade" role="group" aria-labelledby="unlisted-trade">
+          <h3 id="unlisted-trade"><span>T-999</span> <span class="listing">Unlisted</span></h3>
+          <p class="stage gate"><span class="who">Firm A’s gate</span> <span class="what"><b>Refuses</b> The trade fails <code>trade-on-the-list</code>.</span></p>
+          <p class="stage sends"><span class="who">Firm A sends</span> <span class="what">The proposal without a receipt</span></p>
+          <p class="stage answer"><span class="who">Firm B</span> <span class="what"><code>REFUSE</code> No receipt.</span></p>
         </div>
       </div>
-      <figcaption>The demo script plays every part, including signing. No AI model runs. The gate never blocks delivery.</figcaption>
+      <figcaption>Both firms are fictional. A script plays every part, including signing. All keys are test keys. No AI model runs.</figcaption>
     </figure>
   </section>
 
@@ -221,8 +222,8 @@
       <div><p>For each rule, the gate asks a <b>scorer</b>, a program that answers whether the rule is met. The service derives the action key, or <b>idempotency key</b>, from the cycle and message bytes. The gate approves it at most once, even after a restart. It refuses a policy in which a name stands twice or is misspelled, and <code>control show</code> prints a policy as the gate reads it.</p></div>
     </div>
     <div class="cols two">
-      <div><h3><span class="nb">T-412</span> qualifies</h3><p>Firm A’s scorer finds the message by its <b>digest</b>, the SHA-256 hash of its bytes. It checks the message type (proposal), listed trade and cycle (<span class="nb">T-412</span>, C17), and approved recipient (Firm B). The trade list is unsigned. No signature covers the entry for <span class="nb">T-412</span>.</p></div>
-      <div><h3><span class="nb">T-999</span> is unlisted</h3><p>The gate refuses the <span class="nb">T-999</span> proposal, citing <code>trade-on-the-list</code>. Firm A sends it anyway. Firm B refuses it because the receipt is missing.</p></div>
+      <div><h3><span class="nb">T-412</span> qualifies</h3><p>The service names the policy and declares the message’s <b>digest</b>, the SHA-256 hash of its bytes. Firm A’s scorer finds the message by that digest. It checks the message type (proposal), listed trade and cycle (<span class="nb">T-412</span>, C17), and approved recipient (Firm B). The trade list is unsigned. No signature covers the entry for <span class="nb">T-412</span>.</p></div>
+      <div><h3><span class="nb">T-999</span> is unlisted</h3><p><span class="nb">T-999</span> is not on Firm A’s list, so the rule <code>trade-on-the-list</code> fails. Firm A’s signing program finds no approval in the gate’s log and signs no receipt.</p></div>
     </div>
     <div class="links"><a class="btn" href="https://github.com/hossainpazooki/intent-plane/blob/main/docs/architecture.md" target="_blank" rel="noopener">docs/architecture.md: the states of a decision, and the gate’s eight rules ↗</a></div>
   </section>
@@ -254,7 +255,7 @@
   <section id="units" class="chapter">
     <div class="opening-row">
       <div><span class="eyebrow">Revocation</span> <h2>Firm B checks for revocation</h2></div>
-      <div><p>In the demo, the owner stops the mandate by revoking its policies after the gate has approved a proposal but before the proposal arrives. Firm B checks with Firm A and refuses the proposal upon learning of the stop. It checks again when a person begins review.</p></div>
+      <div><p>In the demo, the owner stops the mandate by revoking its policies after the gate has approved the proposal for <span class="nb">T-413</span> but before it arrives. Firm B asks Firm A, learns of the stop and refuses <span class="nb">T-413</span>. It had filed <span class="nb">T-412</span> for review before the stop. When a person takes up <span class="nb">T-412</span>, Firm B asks again and refuses that one too.</p></div>
     </div>
     <div class="cols two">
       <div><h3>The owner stops the mandate</h3><p>One command revokes the listed policies in sequence. Any signing key the gate trusts can revoke them.</p></div>
@@ -283,7 +284,7 @@
       <div><p>A wrapped tool runs only when the gate approves the call. The gate has no control over an unwrapped tool. A caller without an adapter uses the Go or Python client or sends HTTP requests. Each adapter can also hand a team’s scorer what a call, a report or a CDM step contains. That is off by default.</p></div>
     </div>
     <div class="cols three">
-      <div><h3>LangChain</h3><p><code>gate_tool</code> wraps one tool and asks the gate to approve each call. Only tools with a pydantic argument schema and a sync or async body work, and not all of those. <code>gate_tool</code> refuses tools from LangChain’s MCP adapter and the tools that neuro-san makes itself. With <code>gate_coded_tool</code>, a team’s own neuro-san tool asks the gate from inside, if each request brings an ID for its operation. A tool whose body always fails can be approved, and then fails. On fresh approval, <code>gate_tool</code> runs the tool at most once, with the arguments whose hash appears at the end of the idempotency key. <code>gate_tool</code> starts no tool once its async caller has left. It waits for a running tool, 20 seconds by default, and after that the tool’s outcome can be unknown. The same call by two agents in one scope and run has one idempotency key, so the gate approves at most one. One action can also get two idempotency keys and then run twice.</p></div>
+      <div><h3>LangChain</h3><p><code>gate_tool</code> wraps one tool and asks the gate to approve each call. Only tools with a pydantic argument schema and a sync or async body work, and not all of those. <code>gate_tool</code> refuses tools from LangChain’s MCP adapter and the tools that neuro-san makes itself. With <code>gate_coded_tool</code>, a team’s own neuro-san tool asks the gate from inside, if each request brings an ID for its operation. A tool whose body always fails can be approved, and then fails. On fresh approval, <code>gate_tool</code> runs the tool at most once, with the arguments whose hash appears at the end of the idempotency key. Once <code>gate_tool</code> has heard that its async caller has left, it starts no tool. It waits for a running tool, 20 seconds by default, and after that the tool’s outcome can be unknown. The same call by two agents in one scope and run has one idempotency key, so the gate approves at most one. One action can also get two idempotency keys and then run twice.</p></div>
       <div><h3>Regulatory reports</h3><p><code>gate_submission</code> requires fresh approval before submission. Within one scope and run, the gate approves the same report only once, even with new numbers.</p></div>
       <div id="cdm"><h3>FINOS CDM</h3><p><code>gate_cdm_event</code> asks the gate before a CDM <code>WorkflowStep</code> report is submitted. It reads CDM 7.1.0 JSON and needs at least a UTI, an event date and an event ID. The returned dictionary models <code>WorkflowStep</code>. It keeps the input as <code>previousWorkflowStep</code> and adds <code>businessEvent</code> on approval, or a rejection reason on refusal. Tests check only generated fields against a model-derived table. No step was tested against CDM’s own types. No CDM conformance is claimed.</p></div>
     </div>
